@@ -1,0 +1,41 @@
+system,slug,category,agents,maturity,confidence,first_seen,sources
+AgentCommerce,agentcommerce,commerce,35,specified,high,2026-05-13,1
+SPIM Agent Hub,spim-agent-hub,orchestration,23,specified,high,2026-07-19,4
+Digital Housing Enterprise Agent System,digital-housing-enterprise-agent-system,orchestration,20,specified,medium,2026-05-06,1
+AURGUS Control Plane,aurgus-control-plane,infrastructure,12,specified,medium,2026-11-06,1
+AGI Architecture for Biological Instrument Departments,agi-architecture-for-biological-instrument-departments,research,11,partial,medium,2026-06-12,1
+Urdu Learning Multi-Agent Platform,urdu-learning-multi-agent-platform,education,11,specified,medium,2026-04-30,1
+Urdu Language Algorithms Multi-Agent Platform,urdu-language-algorithms-multi-agent-platform,education,9,specified,high,2026-05-25,1
+Project Nexus,project-nexus,other,8,concept,medium,2026-08-02,1
+Books to Board,books-to-board,commerce,7,specified,medium,2026-11-03,1
+AEGIS,aegis,security,6,specified,high,2026-09-29,2
+Hub of Agents Data Integrity Layer,hub-of-agents-data-integrity-layer,orchestration,6,specified,high,2026-05-31,1
+Sovereign Kernel Skills Agent,sovereign-kernel-skills-agent,developer-tools,6,partial,medium,2026-09-20,1
+AI Care Companion,ai-care-companion,personal,5,partial,high,2026-10-04,1
+AION End-to-End AI System,aion-end-to-end-ai-system,orchestration,5,partial,medium,2026-08-26,1
+Build Dev Platform,build-dev-platform,developer-tools,5,concept,medium,2026-08-28,1
+CLI Hub for Agents,cli-hub-for-agents,developer-tools,5,specified,high,2026-06-01,1
+FDE Reflex Arc Infrastructure,fde-reflex-arc-infrastructure,infrastructure,5,specified,high,2026-09-22,1
+Financial System Stack AGI,financial-system-stack-agi,orchestration,5,specified,medium,2026-09-15,1
+Personal Memory Exocortex Protocol,personal-memory-exocortex-protocol,personal,5,concept,medium,2026-06-01,1
+Real-Time Agent Source Allocation Pipeline,real-time-agent-source-allocation-pipeline,infrastructure,5,specified,high,2026-06-09,1
+WHO-AI Orchestrator,who-ai-orchestrator,orchestration,5,partial,medium,2026-09-15,1
+YouTube Automation Agent System,youtube-automation-agent-system,content,5,specified,medium,2026-05-16,1
+Multi-Agent Financial Trading System,multi-agent-financial-trading-system,trading,4,specified,high,2026-05-07,1
+Nexus Play Entertainment Graph,nexus-play-entertainment-graph,content,4,partial,medium,2026-09-19,1
+Scalable Economy AI Agent,scalable-economy-ai-agent,developer-tools,4,specified,high,2026-07-25,1
+Agent Signal Machine,agent-signal-machine,orchestration,3,specified,high,2026-05-31,1
+AURORA-X1 Command OS,aurora-x1-command-os,other,3,specified,medium,2026-07-20,1
+C++ Finance AI Skills,c-finance-ai-skills,developer-tools,3,partial,medium,2026-09-10,1
+Phone Orchestra Under Laptop Command,phone-orchestra-under-laptop-command,orchestration,3,partial,medium,2026-05-03,1
+Bakra Eid EidCoin agent system,bakra-eid-eidcoin-agent-system,trading,2,partial,medium,2026-05-17,1
+Dockerized RAG Records Agent,dockerized-rag-records-agent,research,2,specified,high,2026-09-22,1
+Agent Engineering Concepts,agent-engineering-concepts,developer-tools,1,partial,medium,2026-08-02,1
+CreativeKey Key Management System,creativekey-key-management-system,developer-tools,1,specified,medium,2026-06-01,1
+Nexus Personal Automation System,nexus-personal-automation-system,personal,1,partial,medium,2026-08-10,1
+Number of Running Agents,number-of-running-agents,research,1,concept,medium,2026-06-09,1
+Omni Agent Harness,omni-agent-harness,orchestration,1,specified,high,2026-09-24,1
+Reddit Remote Skills,reddit-remote-skills,content,1,partial,medium,2026-09-09,1
+Sovereign Agent,sovereign-agent,orchestration,1,specified,medium,2026-10-03,1
+Supreme Agent Forge,supreme-agent-forge,developer-tools,1,concept,high,2026-09-24,1
+AgentGate,agentgate,security,0,specified,high,2026-11-08,1

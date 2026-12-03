@@ -1,0 +1,190 @@
+# Agent Atlas
+
+**240 named agents across 40 agent systems, recovered from two years of design work.**
+
+A library, not a framework: one page per system, each listing its agents, its
+architecture, and the control mechanisms it actually specified.
+
+---
+
+## What this is
+
+Between 2025 and 2026 I designed agent systems in conversation with DeepSeek  - 
+hierarchies, meshes, single-file harnesses, trading swarms, exam-integrity
+detectors, personal butlers, and a few that never left the whiteboard. This
+repository is the library of them.
+
+Every page is transcribed from the source material:
+
+- **Agents** are listed only where the conversation named them.
+- **Tools** are listed only where the conversation specified them, otherwise `not specified`.
+- **Governance** lists only mechanisms that were actually described.
+- **Nothing is invented.** Where the record is thin, the page says so.
+
+## Reading order
+
+| If you want | Read |
+|---|---|
+| The patterns that repeat across all 40 systems | [framework/ARCHITECTURE.md](framework/ARCHITECTURE.md) |
+| How these systems control themselves | [governance/POLICY.md](governance/POLICY.md) |
+| A specific system | the index below |
+| Every conversation this was built from | [registry/SOURCES.md](registry/SOURCES.md) |
+| Machine-readable data | [registry/CATALOG.csv](registry/CATALOG.csv) |
+
+## The systems
+
+### Orchestration and harnesses
+
+| System | Agents | Maturity | First seen |
+|---|---:|---|---|
+| [SPIM Agent Hub](agents/spim-agent-hub.md) | 23 | specified | 2026-07-19 |
+| [Digital Housing Enterprise Agent System](agents/digital-housing-enterprise-agent-system.md) | 20 | specified | 2026-05-06 |
+| [Hub of Agents Data Integrity Layer](agents/hub-of-agents-data-integrity-layer.md) | 6 | specified | 2026-05-31 |
+| [AION End-to-End AI System](agents/aion-end-to-end-ai-system.md) | 5 | partial | 2026-08-26 |
+| [Financial System Stack AGI](agents/financial-system-stack-agi.md) | 5 | specified | 2026-09-15 |
+| [WHO-AI Orchestrator](agents/who-ai-orchestrator.md) | 5 | partial | 2026-09-15 |
+| [Agent Signal Machine](agents/agent-signal-machine.md) | 3 | specified | 2026-05-31 |
+| [Phone Orchestra Under Laptop Command](agents/phone-orchestra-under-laptop-command.md) | 3 | partial | 2026-05-03 |
+| [Omni Agent Harness](agents/omni-agent-harness.md) | 1 | specified | 2026-09-24 |
+| [Sovereign Agent](agents/sovereign-agent.md) | 1 | specified | 2026-10-03 |
+
+### Security and trust
+
+| System | Agents | Maturity | First seen |
+|---|---:|---|---|
+| [AEGIS](agents/aegis.md) | 6 | specified | 2026-09-29 |
+| [AgentGate](agents/agentgate.md) | 0 | specified | 2026-11-08 |
+
+### Trading and markets
+
+| System | Agents | Maturity | First seen |
+|---|---:|---|---|
+| [Multi-Agent Financial Trading System](agents/multi-agent-financial-trading-system.md) | 4 | specified | 2026-05-07 |
+| [Bakra Eid EidCoin agent system](agents/bakra-eid-eidcoin-agent-system.md) | 2 | partial | 2026-05-17 |
+
+### Commerce and operations
+
+| System | Agents | Maturity | First seen |
+|---|---:|---|---|
+| [AgentCommerce](agents/agentcommerce.md) | 35 | specified | 2026-05-13 |
+| [Books to Board](agents/books-to-board.md) | 7 | specified | 2026-11-03 |
+
+### Education and language
+
+| System | Agents | Maturity | First seen |
+|---|---:|---|---|
+| [Urdu Learning Multi-Agent Platform](agents/urdu-learning-multi-agent-platform.md) | 11 | specified | 2026-04-30 |
+| [Urdu Language Algorithms Multi-Agent Platform](agents/urdu-language-algorithms-multi-agent-platform.md) | 9 | specified | 2026-05-25 |
+
+### Content and media
+
+| System | Agents | Maturity | First seen |
+|---|---:|---|---|
+| [YouTube Automation Agent System](agents/youtube-automation-agent-system.md) | 5 | specified | 2026-05-16 |
+| [Nexus Play Entertainment Graph](agents/nexus-play-entertainment-graph.md) | 4 | partial | 2026-09-19 |
+| [Reddit Remote Skills](agents/reddit-remote-skills.md) | 1 | partial | 2026-09-09 |
+
+### Personal automation
+
+| System | Agents | Maturity | First seen |
+|---|---:|---|---|
+| [AI Care Companion](agents/ai-care-companion.md) | 5 | partial | 2026-10-04 |
+| [Personal Memory Exocortex Protocol](agents/personal-memory-exocortex-protocol.md) | 5 | concept | 2026-06-01 |
+| [Nexus Personal Automation System](agents/nexus-personal-automation-system.md) | 1 | partial | 2026-08-10 |
+
+### Infrastructure and deployment
+
+| System | Agents | Maturity | First seen |
+|---|---:|---|---|
+| [AURGUS Control Plane](agents/aurgus-control-plane.md) | 12 | specified | 2026-11-06 |
+| [FDE Reflex Arc Infrastructure](agents/fde-reflex-arc-infrastructure.md) | 5 | specified | 2026-09-22 |
+| [Real-Time Agent Source Allocation Pipeline](agents/real-time-agent-source-allocation-pipeline.md) | 5 | specified | 2026-06-09 |
+
+### Research and architecture
+
+| System | Agents | Maturity | First seen |
+|---|---:|---|---|
+| [AGI Architecture for Biological Instrument Departments](agents/agi-architecture-for-biological-instrument-departments.md) | 11 | partial | 2026-06-12 |
+| [Dockerized RAG Records Agent](agents/dockerized-rag-records-agent.md) | 2 | specified | 2026-09-22 |
+| [Number of Running Agents](agents/number-of-running-agents.md) | 1 | concept | 2026-06-09 |
+
+### Developer tooling
+
+| System | Agents | Maturity | First seen |
+|---|---:|---|---|
+| [Sovereign Kernel Skills Agent](agents/sovereign-kernel-skills-agent.md) | 6 | partial | 2026-09-20 |
+| [Build Dev Platform](agents/build-dev-platform.md) | 5 | concept | 2026-08-28 |
+| [CLI Hub for Agents](agents/cli-hub-for-agents.md) | 5 | specified | 2026-06-01 |
+| [Scalable Economy AI Agent](agents/scalable-economy-ai-agent.md) | 4 | specified | 2026-07-25 |
+| [C++ Finance AI Skills](agents/c-finance-ai-skills.md) | 3 | partial | 2026-09-10 |
+| [Agent Engineering Concepts](agents/agent-engineering-concepts.md) | 1 | partial | 2026-08-02 |
+| [CreativeKey Key Management System](agents/creativekey-key-management-system.md) | 1 | specified | 2026-06-01 |
+| [Supreme Agent Forge](agents/supreme-agent-forge.md) | 1 | concept | 2026-09-24 |
+
+### Command surfaces
+
+| System | Agents | Maturity | First seen |
+|---|---:|---|---|
+| [Project Nexus](agents/project-nexus.md) | 8 | concept | 2026-08-02 |
+| [AURORA-X1 Command OS](agents/aurora-x1-command-os.md) | 3 | specified | 2026-07-20 |
+
+## What repeats
+
+Counting the 40 pages:
+
+- **16 of 40** describe explicit layers or supervisors, and
+  **23** name an orchestrator role. **6** use a
+  mesh or swarm instead of a hierarchy.
+- **11 of 40** move work over a message bus (Redis, NATS, or pub/sub).
+- **7 of 40** put a policy gate or governor in the path of actions.
+- **13 of 40** specify an approval or human-review step.
+- **20 of 40** require audit logging.
+- **16 of 40** define some memory model.
+- **2 of 40** add self-healing loops; **7** add self-improvement.
+
+Maturity, as judged from the evidence in each conversation:
+
+| Level | Meaning | Systems |
+|---|---|---:|
+| specified | Architecture plus real code or config | 23 |
+| partial | Described with some code | 12 |
+| concept | Mostly narrative | 5 |
+
+## Why one page per system
+
+An agent has no meaning outside the system that runs it  -  its tools, its budget,
+and its supervisor are what make it real. Splitting into 240 agent files would
+have produced 240 pages that each say `tools: not specified`. Grouping by system
+keeps every role in the context where it was actually defined.
+
+Two families were **documented more than once** under different names. Those are
+merged, and each merged page says so at the top rather than hiding the seam.
+
+## What is not here
+
+- **No prompts.** This is a catalogue of systems and roles, not a prompt dump.
+- **No code.** The implementation blocks live in the source conversations, not in this repo.
+- **22 conversations with agent content are not catalogued in depth.** The archive
+  holds 66 agent-bearing conversations; 44 were substantive enough to catalogue
+  precisely. All 66 are listed in [registry/SOURCES.md](registry/SOURCES.md) so the
+  denominator is visible.
+
+## Method
+
+1. **Score** all 242 conversations in the archive for agent vocabulary.
+2. **Digest** the 66 that qualified into compact files holding architecture, roles,
+   code blocks, and control mechanisms.
+3. **Catalogue** 44 substantive digests with independent readers, each bound to a
+   strict schema and instructed to extract only what is explicit.
+4. **Merge** duplicate families, **filter** personas that were not agents in the
+   system, and **render** one page per system.
+
+## Provenance
+
+Recovered from the author's own DeepSeek account export. Personal account data was
+stripped during recovery; no email, phone, or account identifiers appear in this
+repository.
+
+## License
+
+MIT.
