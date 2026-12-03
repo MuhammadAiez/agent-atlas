@@ -1,7 +1,7 @@
 # Architecture
 
 The recurring shape across 40 agent systems. These are observations from the
-corpus, not a prescription  -  but the repetition is strong enough to be worth
+corpus, not a prescription -  but the repetition is strong enough to be worth
 naming.
 
 ---
@@ -39,7 +39,7 @@ predictability for adaptation.
 each other directly. Redis pub/sub is the most common (in **14**
 pages), with NATS appearing where durability matters (**5**).
 
-The recurring contract is a single message envelope  -  `AgentMessage`  -  carrying a
+The recurring contract is a single message envelope -  `AgentMessage` -  carrying a
 type, payload, and correlation id, with each agent subscribing to its own inbox
 channel. That one decision is what makes the worker count changeable.
 
@@ -63,7 +63,7 @@ tool call passes a governor that classifies risk, decides approval, and writes a
 audit row before execution is allowed.
 
 The weakest is the pattern worth naming as a failure: one conversation enforced
-"safe pandas code" purely by asking the model to behave  -  a prompt, not a sandbox.
+"safe pandas code" purely by asking the model to behave -  a prompt, not a sandbox.
 
 ## 5. Memory is tiered
 
@@ -82,7 +82,7 @@ system reasons over its own state.
 ## 6. Failure is handled in three places
 
 1. **Retry** at the worker level (bounded, with backoff).
-2. **Verification** after the fact  -  regex postconditions, an LLM judge, or a
+2. **Verification** after the fact -  regex postconditions, an LLM judge, or a
    re-scan that proves the fix landed.
 3. **Self-healing monitors** watching the whole tree.
 
@@ -94,7 +94,7 @@ loop is not closed until something measures it.
 
 **6 of 40** pages mention MCP as the way capabilities are
 attached. A tool is the only place where an agent touches the world outside its
-own state  -  which is exactly why governance belongs at the tool boundary and not
+own state -  which is exactly why governance belongs at the tool boundary and not
 in the prompt.
 
 ---

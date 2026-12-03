@@ -26,7 +26,7 @@ path containment, a shell denylist, capability switches, and hard budgets.
 ## The baseline this corpus implies
 
 If you take the recurring mechanisms and remove the domain specifics, you get this
-policy. It is not quoted from any one system  -  it is the intersection of what the
+policy. It is not quoted from any one system -  it is the intersection of what the
 stronger ones actually did.
 
 1. **Deny by default.** A tool call is refused unless a policy explicitly allows
@@ -40,7 +40,7 @@ stronger ones actually did.
    allowlist, and independent capability switches for write, shell and network.
 5. **Bound the resources.** Hard caps on runtime, output size, step count, and
    spend, enforced by the runtime rather than requested in a prompt.
-6. **Verify, do not trust.** Measure the outcome  -  re-scan, re-run the check,
+6. **Verify, do not trust.** Measure the outcome -  re-scan, re-run the check,
    compare postconditions. The Digital Housing loop is only closed when the
    Verifier re-scans and finds the gap fixed.
 7. **Keep a kill switch.** One path that halts everything, and a circuit breaker

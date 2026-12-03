@@ -9,7 +9,7 @@ architecture, and the control mechanisms it actually specified.
 
 ## What this is
 
-Between 2025 and 2026 I designed agent systems in conversation with DeepSeek  - 
+Between 2025 and 2026 I designed agent systems in conversation with DeepSeek -
 hierarchies, meshes, single-file harnesses, trading swarms, exam-integrity
 detectors, personal butlers, and a few that never left the whiteboard. This
 repository is the library of them.
@@ -152,7 +152,7 @@ Maturity, as judged from the evidence in each conversation:
 
 ## Why one page per system
 
-An agent has no meaning outside the system that runs it  -  its tools, its budget,
+An agent has no meaning outside the system that runs it -  its tools, its budget,
 and its supervisor are what make it real. Splitting into 240 agent files would
 have produced 240 pages that each say `tools: not specified`. Grouping by system
 keeps every role in the context where it was actually defined.
