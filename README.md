@@ -1,5 +1,8 @@
 # Agent Atlas
 
+[![verify](https://github.com/MuhammadAiez/agent-atlas/actions/workflows/verify.yml/badge.svg)](https://github.com/MuhammadAiez/agent-atlas/actions/workflows/verify.yml)
+[![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 **240 named agents across 40 agent systems, recovered from two years of design work.**
 
 A library, not a framework: one page per system, each listing its agents, its
@@ -163,7 +166,9 @@ merged, and each merged page says so at the top rather than hiding the seam.
 ## What is not here
 
 - **No prompts.** This is a catalogue of systems and roles, not a prompt dump.
-- **No code.** The implementation blocks live in the source conversations, not in this repo.
+- **No implementation code.** The code blocks from the source conversations live
+  there, not here. The only script in this repo is the one that checks it
+  ([scripts/verify_catalog.py](scripts/verify_catalog.py)).
 - **22 conversations with agent content are not catalogued in depth.** The archive
   holds 66 agent-bearing conversations; 44 were substantive enough to catalogue
   precisely. All 66 are listed in [registry/SOURCES.md](registry/SOURCES.md) so the
@@ -178,6 +183,31 @@ merged, and each merged page says so at the top rather than hiding the seam.
    strict schema and instructed to extract only what is explicit.
 4. **Merge** duplicate families, **filter** personas that were not agents in the
    system, and **render** one page per system.
+
+## Verifying the figures
+
+Every number on this page is derived, not typed, and a script checks that it
+still is:
+
+```bash
+python scripts/verify_catalog.py          # 541 checks
+python scripts/verify_catalog.py --quiet  # failures only
+```
+
+It asserts what this repository claims about itself:
+
+| Claim | Check |
+|---|---|
+| 240 agents across 40 systems | the headline, the index, and the CSV all sum the same |
+| Each page's count is real | declared count = rows in its agent table = CSV row |
+| The maturity split | the summary table is recounted from the CSV |
+| Every system is reachable | one index row per page, every link resolves |
+| The denominator is visible | SOURCES' stated total matches its own table |
+| **Nothing is invented** | every conversation a page cites is in SOURCES, matched on date |
+
+The last one is the load-bearing check: a page cannot cite a conversation that
+is not in the declared archive. It runs in CI on every pull request, so the
+figures and the pages cannot drift apart silently.
 
 ## Provenance
 
