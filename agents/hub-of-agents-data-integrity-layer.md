@@ -32,6 +32,27 @@ Hub-of-Agents charter pattern: a Hub struct exposing a uniform pull/validate/fix
 - A pthread mutex (db_lock) serializes access to the central database.
 - Every hub is constrained to the uniform pull/validate/fix/push Charter interface.
 
+## Implementation
+
+This is the first system in this catalogue with a runnable implementation:
+[`examples/hub_of_agents.py`](https://github.com/MuhammadAiez/atlas-orchestrator/blob/main/examples/hub_of_agents.py)
+in atlas-orchestrator. It runs offline, with no API key and no dependencies.
+
+It expresses the architecture above, not the original code. The source
+conversation specified C with GCC, pthreads, libcurl, libgit2, sqlite3 and
+zlib; that code is not in this repository and was not reproduced. The
+implementation substitutes the Python standard library for the named C
+libraries - `urllib` for libcurl, `zlib.crc32` for zlib, `sqlite3` for
+sqlite3 - and **does not implement** the Git Hub's libgit2 commit repair,
+which it reports as out of scope when it runs.
+
+Each of the five Charter rules in Governance above is enforced by a mechanism
+in that runtime rather than described: validation before persistence is a
+measured postcondition, approval before storage is a human gate, and the
+single-writer discipline around the central database is an access boundary on
+the storage capability. The audit trail of every run, including the refusals,
+is queryable by run id.
+
 ## Sources
 
 | Conversation | Date |

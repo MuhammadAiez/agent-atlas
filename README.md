@@ -33,6 +33,7 @@ Every page is transcribed from the source material:
 | A specific system | the index below |
 | Every conversation this was built from | [registry/SOURCES.md](registry/SOURCES.md) |
 | Machine-readable data | [registry/CATALOG.csv](registry/CATALOG.csv) |
+| A system that actually runs | [Hub of Agents Data Integrity Layer](agents/hub-of-agents-data-integrity-layer.md#implementation) |
 
 ## The systems
 
@@ -168,11 +169,41 @@ merged, and each merged page says so at the top rather than hiding the seam.
 - **No prompts.** This is a catalogue of systems and roles, not a prompt dump.
 - **No implementation code.** The code blocks from the source conversations live
   there, not here. The only script in this repo is the one that checks it
-  ([scripts/verify_catalog.py](scripts/verify_catalog.py)).
+  ([scripts/verify_catalog.py](scripts/verify_catalog.py)). One system has since
+  been *reimplemented* elsewhere - see below - but nothing in this repository
+  runs.
 - **22 conversations with agent content are not catalogued in depth.** The archive
   holds 66 agent-bearing conversations; 44 were substantive enough to catalogue
   precisely. All 66 are listed in [registry/SOURCES.md](registry/SOURCES.md) so the
   denominator is visible.
+
+## One of these runs
+
+A catalogue of designs invites one question: did any of it work? Nothing here
+was ever executed - the conversations produced code that was never run, and
+this repository holds no implementation.
+
+One system has now been built: the **Hub of Agents Data Integrity Layer**
+(2026-05-31) executes on
+[atlas-orchestrator](https://github.com/MuhammadAiez/atlas-orchestrator) as
+[`examples/hub_of_agents.py`](https://github.com/MuhammadAiez/atlas-orchestrator/blob/main/examples/hub_of_agents.py),
+offline and with no API key. Its five Charter governance rules - validation
+before persistence, repair before storage, approval before a write, one writer
+for the central database, a uniform interface per hub - are enforced there as
+mechanisms rather than described as prose.
+
+It was chosen on evidence, not preference. Of the pages whose named tools have
+standard-library equivalents, it is the one with the most agents whose tools
+the source conversation actually named - 4 of its 6, against 3 for the
+runner-up - and its five governance rules each map onto a mechanism the
+orchestrator already has. So it could be built without inventing a tool or
+taking on a dependency.
+
+The architecture is the original's. The code is not: the source specified C
+with pthreads, libcurl and libgit2, and the libgit2 commit repair is not
+implemented. The page
+[says so](agents/hub-of-agents-data-integrity-layer.md#implementation), and so
+does the program when it runs.
 
 ## Method
 
