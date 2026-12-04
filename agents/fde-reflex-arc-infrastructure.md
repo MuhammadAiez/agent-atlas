@@ -34,6 +34,35 @@ Hub-and-spoke edge architecture where spokes are runtime-independent of the hub,
 - Remediation rules live as Rego policy files (policies/remediation.rego) alongside declarative invariants.yaml, with autofix gated on a local query.
 - Hub event storage is bounded per site via Redis ltrim to the newest 1,000 events, and logs are retained 30 days searchable / 1 year cold for audit and compliance.
 
+## Implementation
+
+This system has a runnable implementation:
+[`atlas/systems/fde_reflex_arc.py`](https://github.com/MuhammadAiez/atlas-orchestrator/blob/main/atlas/systems/fde_reflex_arc.py)
+in atlas-orchestrator, reachable from an install as
+`atlas systems fde-reflex-arc-infrastructure --run`. It runs offline, with no
+API key and no dependencies.
+
+It expresses the architecture above, not the original code. The source
+conversation specified Python with FastAPI, Pydantic, NATS JetStream, Redis,
+httpx, psutil, Docker Compose, Telegraf/Prometheus, Fluent Bit and Rego (OPA);
+none of that is reproduced. The implementation substitutes the standard
+library - `http.server` for the FastAPI ingester, `sqlite3` for Redis,
+`urllib` for httpx, synthetic telemetry for psutil, JSON for `invariants.yaml`
+- and **does not implement** Rego/OPA policy evaluation, NATS JetStream or
+image signing.
+
+Six of the eight rules in Governance above are enforced as mechanisms rather
+than described. The first of them is the one worth running it for: the
+implementation **stops the Hub's socket** and runs the same Spoke cycle again,
+so hub-independence is measured rather than asserted. The sampling, invariant
+evaluation and local autofix still succeed, and the undeliverable event is
+spooled to disk and replayed when the Hub returns.
+
+Two rules are **not implemented** and the runtime says so rather than
+omitting them: pull-based GitOps reconciliation, and image signing with
+retention tiers. `atlas systems fde-reflex-arc-infrastructure` prints each
+rule with the mechanism that keeps it, or nothing where none does.
+
 ## Sources
 
 | Conversation | Date |

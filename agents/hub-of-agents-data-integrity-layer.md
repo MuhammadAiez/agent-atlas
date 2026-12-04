@@ -34,9 +34,11 @@ Hub-of-Agents charter pattern: a Hub struct exposing a uniform pull/validate/fix
 
 ## Implementation
 
-This is the first system in this catalogue with a runnable implementation:
-[`examples/hub_of_agents.py`](https://github.com/MuhammadAiez/atlas-orchestrator/blob/main/examples/hub_of_agents.py)
-in atlas-orchestrator. It runs offline, with no API key and no dependencies.
+This system has a runnable implementation:
+[`atlas/systems/hub_of_agents.py`](https://github.com/MuhammadAiez/atlas-orchestrator/blob/main/atlas/systems/hub_of_agents.py)
+in atlas-orchestrator, reachable from an install as
+`atlas systems hub-of-agents-data-integrity-layer --run`. It runs offline,
+with no API key and no dependencies.
 
 It expresses the architecture above, not the original code. The source
 conversation specified C with GCC, pthreads, libcurl, libgit2, sqlite3 and
