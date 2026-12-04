@@ -1,0 +1,498 @@
+#!/usr/bin/env python3
+"""Check that this repository's own claims hold.
+
+Agent Atlas asks to be trusted on arithmetic: 240 agents across 40 systems, a
+maturity split, a visible denominator of 66 conversations, and a promise that
+every page cites a source that is actually in that denominator. Those claims sit
+in four places at once - the README, ``registry/CATALOG.csv``,
+``registry/SOURCES.md`` and the 40 pages - and nothing stopped them drifting
+apart on the next edit.
+
+This script is the check. It reads no network, imports nothing outside the
+standard library, and exits non-zero on the first inconsistency it can describe.
+
+    python scripts/verify_catalog.py          # report everything
+    python scripts/verify_catalog.py --quiet  # only failures
+
+Every check here corresponds to a sentence in the README. If a check is wrong,
+the README is the specification - fix the claim or fix the data, not the test.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+AGENTS = ROOT / "agents"
+CATALOG = ROOT / "registry" / "CATALOG.csv"
+SOURCES = ROOT / "registry" / "SOURCES.md"
+README = ROOT / "README.md"
+
+REQUIRED_SECTIONS = ["Agents", "Architecture", "Governance", "Sources"]
+MATURITIES = {"specified", "partial", "concept"}
+CONFIDENCES = {"high", "medium", "low"}
+
+
+class Report:
+    def __init__(self, quiet: bool = False) -> None:
+        self.failures: list[str] = []
+        self.checks = 0
+        self.quiet = quiet
+
+    def ok(self, label: str, detail: str = "") -> None:
+        self.checks += 1
+        if not self.quiet:
+            print(f"  ok    {label}{(' - ' + detail) if detail else ''}")
+
+    def fail(self, label: str, detail: str) -> None:
+        self.checks += 1
+        self.failures.append(f"{label}: {detail}")
+        print(f"  FAIL  {label} - {detail}")
+
+    def check(self, label: str, condition: bool, detail: str = "") -> bool:
+        if condition:
+            self.ok(label, detail)
+        else:
+            self.fail(label, detail or "condition not met")
+        return condition
+
+
+# -- parsing ----------------------------------------------------------------
+
+def table_rows(block: str) -> list[list[str]]:
+    """Cells of every data row in a markdown table, header and rule removed.
+
+    The first non-rule row of a table is its header, so it is dropped: these
+    tables are counted, and counting the header is how an off-by-one gets into
+    a figure the README then publishes.
+    """
+    rows = []
+    for line in block.splitlines():
+        line = line.strip()
+        if not line.startswith("|"):
+            continue
+        if re.fullmatch(r"\|[\s\-|:]+\|", line):
+            continue
+        cells = [c.strip() for c in line.strip("|").split("|")]
+        rows.append(cells)
+    return rows[1:] if rows else rows
+
+
+def normalise_title(value: str) -> str:
+    """Lowercase, alphanumeric-only form of a conversation title.
+
+    Pages carry a title-cased, punctuation-stripped, truncated rendering of the
+    name that ``SOURCES.md`` holds in full ("Aurgus Control Plan" against
+    "AURGUS - Control plan"). Comparing the raw strings would report a drift
+    that is only a difference of rendering.
+    """
+    return re.sub(r"[^a-z0-9]", "", value.lower())
+
+
+def section(text: str, name: str) -> str:
+    """The body of one ``## name`` section."""
+    match = re.search(rf"^## {re.escape(name)}\s*$(.*?)(?=^## |\Z)",
+                      text, re.S | re.M)
+    return match.group(1) if match else ""
+
+
+def meta_field(text: str, field: str) -> str | None:
+    match = re.search(rf"\|\s*\*\*{re.escape(field)}\*\*\s*\|\s*([^|]*?)\s*\|", text)
+    return match.group(1) if match else None
+
+
+def read_catalog() -> list[dict[str, str]]:
+    with CATALOG.open(newline="", encoding="utf-8") as handle:
+        return list(csv.DictReader(handle))
+
+
+def read_pages() -> dict[str, str]:
+    return {p.stem: p.read_text(encoding="utf-8") for p in sorted(AGENTS.glob("*.md"))}
+
+
+# -- checks -----------------------------------------------------------------
+
+def check_pages(report: Report, pages: dict[str, str]) -> None:
+    print("\nPages")
+    for slug, text in pages.items():
+        missing = [s for s in REQUIRED_SECTIONS if not re.search(rf"^## {s}\s*$", text, re.M)]
+        report.check(f"{slug}: has every section", not missing,
+                     f"missing {missing}" if missing else "")
+
+        order = [s for s in REQUIRED_SECTIONS if re.search(rf"^## {s}\s*$", text, re.M)]
+        report.check(f"{slug}: sections in order", order == REQUIRED_SECTIONS,
+                     f"found {order}" if order != REQUIRED_SECTIONS else "")
+
+        for field, allowed in (("Maturity", MATURITIES), ("Confidence", CONFIDENCES)):
+            value = meta_field(text, field)
+            report.check(f"{slug}: {field.lower()} is a known value",
+                         value in allowed, f"got {value!r}")
+
+        report.check(f"{slug}: declares a category",
+                     bool((meta_field(text, "Category") or "").strip()), "empty")
+
+        # "Nothing is invented" shows up as an explicit placeholder, never a gap.
+        empty = [
+            row for row in table_rows(section(text, "Agents"))
+            if any(cell == "" for cell in row)
+        ]
+        report.check(f"{slug}: no empty cells in the agent table", not empty,
+                     f"{len(empty)} row(s) with a blank cell")
+
+        report.check(f"{slug}: keeps the provenance footer",
+                     "nothing here was invented" in text.lower(), "footer missing")
+
+
+def check_catalog(report: Report, pages: dict[str, str],
+                  rows: list[dict[str, str]]) -> None:
+    print("\nCatalogue")
+    by_slug = {row["slug"]: row for row in rows}
+
+    report.check("one CSV row per page", set(by_slug) == set(pages),
+                 f"only in csv: {sorted(set(by_slug) - set(pages))}; "
+                 f"only in agents/: {sorted(set(pages) - set(by_slug))}")
+    report.check("no duplicate slugs in the CSV", len(by_slug) == len(rows),
+                 f"{len(rows)} rows, {len(by_slug)} distinct slugs")
+
+    for slug, row in sorted(by_slug.items()):
+        text = pages.get(slug)
+        if text is None:
+            continue
+        declared = meta_field(text, "Named agents")
+        counted = len(table_rows(section(text, "Agents")))
+        try:
+            csv_count = int(row["agents"])
+            declared_count = int(declared or "")
+        except ValueError:
+            report.fail(f"{slug}: agent counts are numbers",
+                        f"csv={row['agents']!r} page={declared!r}")
+            continue
+        report.check(
+            f"{slug}: agent count agrees three ways",
+            csv_count == declared_count == counted,
+            f"csv={csv_count} page={declared_count} table rows={counted}",
+        )
+        report.check(f"{slug}: maturity matches the CSV",
+                     row["maturity"] == meta_field(text, "Maturity"),
+                     f"csv={row['maturity']!r} page={meta_field(text, 'Maturity')!r}")
+        report.check(f"{slug}: confidence matches the CSV",
+                     row["confidence"] == meta_field(text, "Confidence"),
+                     f"csv={row['confidence']!r} page={meta_field(text, 'Confidence')!r}")
+        report.check(f"{slug}: first_seen is an ISO date",
+                     bool(re.fullmatch(r"\d{4}-\d{2}-\d{2}", row["first_seen"])),
+                     f"got {row['first_seen']!r}")
+
+
+def check_readme(report: Report, rows: list[dict[str, str]]) -> None:
+    print("\nREADME")
+    text = README.read_text(encoding="utf-8")
+    by_slug = {row["slug"]: row for row in rows}
+
+    index = {}
+    for line in text.splitlines():
+        match = re.match(
+            r"\|\s*\[([^\]]+)\]\(agents/([a-z0-9-]+)\.md\)\s*\|\s*(\d+)\s*\|"
+            r"\s*(\w+)\s*\|\s*(\d{4}-\d{2}-\d{2})\s*\|", line.strip())
+        if match:
+            name, slug, agents, maturity, first_seen = match.groups()
+            index[slug] = (name, int(agents), maturity, first_seen)
+
+    report.check("every system is in the README index", set(index) == set(by_slug),
+                 f"missing from README: {sorted(set(by_slug) - set(index))}; "
+                 f"unknown in README: {sorted(set(index) - set(by_slug))}")
+
+    for slug, (name, agents, maturity, first_seen) in sorted(index.items()):
+        row = by_slug.get(slug)
+        if row is None:
+            continue
+        report.check(f"index row {slug} matches the CSV",
+                     (agents, maturity, first_seen)
+                     == (int(row["agents"]), row["maturity"], row["first_seen"]),
+                     f"README=({agents}, {maturity}, {first_seen}) "
+                     f"CSV=({row['agents']}, {row['maturity']}, {row['first_seen']})")
+        report.check(f"index link for {slug} resolves",
+                     (AGENTS / f"{slug}.md").exists(), "target file missing")
+
+    total_agents = sum(int(r["agents"]) for r in rows)
+    headline = re.search(r"\*\*(\d+) named agents across (\d+) agent systems", text)
+    if report.check("headline states the totals", headline is not None,
+                    "pattern not found"):
+        claimed_agents, claimed_systems = (int(g) for g in headline.groups())
+        report.check("headline agent total matches the CSV",
+                     claimed_agents == total_agents,
+                     f"README says {claimed_agents}, CSV sums to {total_agents}")
+        report.check("headline system total matches the CSV",
+                     claimed_systems == len(rows),
+                     f"README says {claimed_systems}, CSV has {len(rows)}")
+
+    report.check("index agent counts sum to the headline",
+                 sum(v[1] for v in index.values()) == total_agents,
+                 f"index sums to {sum(v[1] for v in index.values())}, "
+                 f"CSV to {total_agents}")
+
+    actual = {m: sum(1 for r in rows if r["maturity"] == m) for m in MATURITIES}
+    for maturity, count in sorted(actual.items()):
+        claimed = re.search(
+            rf"^\|\s*{maturity}\s*\|[^|]*\|\s*(\d+)\s*\|", text, re.M)
+        if report.check(f"maturity table lists {maturity}", claimed is not None,
+                        "row not found"):
+            report.check(f"maturity count for {maturity} matches the CSV",
+                         int(claimed.group(1)) == count,
+                         f"README says {claimed.group(1)}, CSV has {count}")
+
+    for label, pattern in (
+        ("'counting the 40 pages' matches the CSV", r"Counting the (\d+) pages"),
+        ("'N of 40' denominators match the CSV", r"\*\*\d+ of (\d+)\*\*"),
+    ):
+        found = {int(m) for m in re.findall(pattern, text)}
+        report.check(label, found <= {len(rows)} or not found,
+                     f"README uses denominators {sorted(found)}, "
+                     f"but there are {len(rows)} systems")
+
+
+def check_sources(report: Report, pages: dict[str, str]) -> None:
+    print("\nSources")
+    text = SOURCES.read_text(encoding="utf-8")
+    rows = [r for r in table_rows(text) if len(r) >= 2]
+    # (date, normalised title) pairs, so a citation is matched on both.
+    listed = [(r[0], normalise_title(r[1])) for r in rows]
+
+    # The inclusion bar makes the selection checkable in one direction: nothing
+    # below the stated score got in. It cannot prove the reverse - a
+    # conversation above the bar may still have been excluded on reading for
+    # describing no system - so this checks containment, not reconstruction.
+    bar = re.search(r"\*\*Inclusion bar:\*\*\s*(\d+) or more agent mentions", text)
+    if report.check("SOURCES states an inclusion bar", bar is not None,
+                    "claim not found"):
+        threshold = int(bar.group(1))
+        scored = [r for r in rows if len(r) >= 3 and r[2].isdigit()]
+        report.check("every listed conversation carries a numeric score",
+                     len(scored) == len(rows),
+                     f"{len(rows) - len(scored)} row(s) without a score")
+        below = [(r[1], r[2]) for r in scored if int(r[2]) < threshold]
+        report.check(f"every listed conversation clears the bar of {threshold}",
+                     not below,
+                     "; ".join(f"{t!r} scores {s}" for t, s in below))
+        if scored:
+            floor = min(int(r[2]) for r in scored)
+            report.check("the stated bar is not above the table's own floor",
+                         threshold <= floor,
+                         f"bar is {threshold} but the lowest row scores {floor}")
+
+    claimed = re.search(r"\*\*Total conversations with agent content:\*\*\s*(\d+)", text)
+    if report.check("SOURCES states a total", claimed is not None, "claim not found"):
+        report.check("SOURCES total matches its own table",
+                     int(claimed.group(1)) == len(rows),
+                     f"claims {claimed.group(1)}, table has {len(rows)}")
+
+    readme = README.read_text(encoding="utf-8")
+    archive = re.search(r"archive\s*holds (\d+) agent-bearing conversations", readme)
+    if report.check("README states the denominator", archive is not None,
+                    "claim not found"):
+        report.check("README denominator matches SOURCES",
+                     int(archive.group(1)) == len(rows),
+                     f"README says {archive.group(1)}, SOURCES lists {len(rows)}")
+
+    # The strongest provenance check: every conversation a page cites must be
+    # in the declared denominator. This is what "nothing is invented" means.
+    unlisted: dict[str, list[str]] = {}
+    for slug, page in pages.items():
+        missing = []
+        for row in table_rows(section(page, "Sources")):
+            if len(row) < 2 or not row[0]:
+                continue
+            title, date = normalise_title(row[0]), row[1]
+            # Page titles are truncated, so a prefix match on the same date is
+            # the honest test of "this conversation is in the denominator".
+            if not any(d == date and (t == title or t.startswith(title))
+                       for d, t in listed):
+                missing.append(f"{row[0]!r} ({date})")
+        if missing:
+            unlisted[slug] = missing
+    report.check("every cited conversation is listed in SOURCES", not unlisted,
+                 "; ".join(f"{s} cites {m}" for s, m in sorted(unlisted.items())))
+
+
+def check_derived_figures(report: Report, pages: dict[str, str],
+                          rows: list[dict[str, str]]) -> None:
+    """The provenance arithmetic: 66 agent-bearing, 44 catalogued, 22 not.
+
+    These read like figures only the author could know, but all three fall out
+    of the repository. The 44 is the number of distinct conversations the 40
+    pages cite; the 22 is what is left of SOURCES after those; and the merge
+    count is the number of pages citing more than one conversation. Only the
+    size of the whole archive is outside the data - see ``check_attested``.
+    """
+    print("\nDerived figures")
+    readme = README.read_text(encoding="utf-8")
+    sources_rows = [r for r in table_rows(SOURCES.read_text(encoding="utf-8"))
+                    if len(r) >= 2]
+
+    cited: list[tuple[str, str]] = []
+    owners: dict[tuple[str, str], list[str]] = {}
+    for slug, page in sorted(pages.items()):
+        page_cites = [(r[1], r[0]) for r in table_rows(section(page, "Sources"))
+                      if len(r) >= 2]
+        cited += page_cites
+        for key in page_cites:
+            owners.setdefault(key, []).append(slug)
+
+    distinct = len(set(cited))
+
+    # A conversation describes one system. Two pages citing it would mean a
+    # family was split, not merged - and would double-count the catalogued set.
+    shared = {k: v for k, v in owners.items() if len(v) > 1}
+    report.check("no conversation is cited by two systems", not shared,
+                 "; ".join(f"{k[1]!r} cited by {v}" for k, v in sorted(shared.items())))
+
+    catalogued = re.search(r"(\d+) were substantive enough", readme)
+    if report.check("README states how many were catalogued",
+                    catalogued is not None, "claim not found"):
+        report.check("catalogued count equals the conversations the pages cite",
+                     int(catalogued.group(1)) == distinct,
+                     f"README says {catalogued.group(1)}, pages cite {distinct} distinct")
+
+    uncatalogued = re.search(
+        r"\*\*(\d+) conversations with agent content are not catalogued", readme)
+    if report.check("README states how many were left out",
+                    uncatalogued is not None, "claim not found"):
+        remainder = len(sources_rows) - distinct
+        report.check("left-out count is SOURCES minus the catalogued",
+                     int(uncatalogued.group(1)) == remainder,
+                     f"README says {uncatalogued.group(1)}, "
+                     f"{len(sources_rows)} - {distinct} = {remainder}")
+
+    # The CSV carries its own count of sources per system; it must agree with
+    # the page it describes, and with the catalogued total.
+    by_slug = {r["slug"]: r for r in rows}
+    for slug, page in sorted(pages.items()):
+        row = by_slug.get(slug)
+        if row is None or "sources" not in row:
+            continue
+        actual = len([r for r in table_rows(section(page, "Sources")) if len(r) >= 2])
+        report.check(f"{slug}: CSV source count matches its citations",
+                     int(row["sources"]) == actual,
+                     f"csv={row['sources']} page cites {actual}")
+
+    if rows and "sources" in rows[0]:
+        total = sum(int(r["sources"]) for r in rows)
+        report.check("CSV source counts sum to the catalogued total",
+                     total == distinct, f"csv sums to {total}, pages cite {distinct}")
+
+    merged = sorted(slug for slug, page in pages.items()
+                    if len([r for r in table_rows(section(page, "Sources"))
+                            if len(r) >= 2]) > 1)
+    words = {"one": 1, "Two": 2, "two": 2, "Three": 3, "three": 3}
+    claim = re.search(r"(\w+) families were \*\*documented more than once",
+                      readme)
+    if report.check("README states how many families were merged",
+                    claim is not None, "claim not found"):
+        expected = words.get(claim.group(1))
+        report.check("merged-family count matches the pages",
+                     expected == len(merged),
+                     f"README says {claim.group(1)!r}, "
+                     f"{len(merged)} page(s) cite more than one source: {merged}")
+        # The README promises each merged page "says so at the top". Both such
+        # pages follow one convention: an italic line in the preamble, before
+        # the first section, beginning "Documented ..." - "Documented twice",
+        # "Documented across four conversations".
+        for slug in merged:
+            preamble = pages[slug].split("## Agents")[0]
+            disclosed = [
+                line for line in preamble.splitlines()
+                if line.strip().startswith("*") and line.strip().endswith("*")
+                and re.match(r"\*+documented\b", line.strip(), re.IGNORECASE)
+            ]
+            report.check(f"{slug}: discloses the merge in its preamble",
+                         bool(disclosed),
+                         "no italic 'Documented ...' line above the first section")
+
+
+def check_attested(report: Report) -> None:
+    """The one figure that is not in the data: the size of the whole archive.
+
+    242 is a fact about the author's export, not about this repository, so it
+    cannot be recomputed here. What can be checked is that it is stated, and
+    that it is consistent with the counts that are checkable.
+    """
+    print("\nAttested figures")
+    readme = README.read_text(encoding="utf-8")
+    sources_rows = [r for r in table_rows(SOURCES.read_text(encoding="utf-8"))
+                    if len(r) >= 2]
+
+    scored = re.search(r"\*\*Score\*\* all (\d+) conversations", readme)
+    if report.check("README states the size of the archive scored",
+                    scored is not None, "claim not found"):
+        total = int(scored.group(1))
+        report.check("the archive is at least as large as its agent-bearing subset",
+                     total >= len(sources_rows),
+                     f"claims {total} scored but SOURCES lists {len(sources_rows)}")
+
+    digested = re.search(r"\*\*Digest\*\* the (\d+) that qualified", readme)
+    if report.check("README states how many qualified", digested is not None,
+                    "claim not found"):
+        report.check("the qualified count equals the SOURCES table",
+                     int(digested.group(1)) == len(sources_rows),
+                     f"claims {digested.group(1)}, SOURCES lists {len(sources_rows)}")
+
+    method = re.search(r"\*\*Catalogue\*\* (\d+) substantive digests", readme)
+    claim = re.search(r"(\d+) were substantive enough", readme)
+    if report.check("the method and the summary agree on the catalogued count",
+                    method is not None and claim is not None, "claim not found"):
+        report.check("method's catalogued count matches the summary's",
+                     method.group(1) == claim.group(1),
+                     f"method says {method.group(1)}, summary says {claim.group(1)}")
+
+
+def check_links(report: Report) -> None:
+    print("\nLinks")
+    broken = []
+    for path in sorted(ROOT.rglob("*.md")):
+        if ".git" in path.parts:
+            continue
+        for target in re.findall(r"\]\(([^)#:]+)\)", path.read_text(encoding="utf-8")):
+            if target.startswith(("http", "mailto", "#")):
+                continue
+            if not (path.parent / target).resolve().exists():
+                broken.append(f"{path.relative_to(ROOT)} -> {target}")
+    report.check("every relative link resolves", not broken, "; ".join(broken))
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--quiet", action="store_true",
+                        help="print failures only")
+    args = parser.parse_args()
+
+    for required in (CATALOG, SOURCES, README, AGENTS):
+        if not required.exists():
+            print(f"missing {required.relative_to(ROOT)}", file=sys.stderr)
+            return 2
+
+    report = Report(quiet=args.quiet)
+    pages = read_pages()
+    rows = read_catalog()
+
+    check_pages(report, pages)
+    check_catalog(report, pages, rows)
+    check_readme(report, rows)
+    check_sources(report, pages)
+    check_derived_figures(report, pages, rows)
+    check_attested(report)
+    check_links(report)
+
+    print(f"\n{report.checks} checks, {len(report.failures)} failed")
+    if report.failures:
+        print("\nfailures:")
+        for failure in report.failures:
+            print(f"  - {failure}")
+        return 1
+    print("the catalogue is internally consistent")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,5 +1,8 @@
 # Agent Atlas
 
+[![verify](https://github.com/MuhammadAiez/agent-atlas/actions/workflows/verify.yml/badge.svg)](https://github.com/MuhammadAiez/agent-atlas/actions/workflows/verify.yml)
+[![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 **240 named agents across 40 agent systems, recovered from two years of design work.**
 
 A library, not a framework: one page per system, each listing its agents, its
@@ -30,6 +33,7 @@ Every page is transcribed from the source material:
 | A specific system | the index below |
 | Every conversation this was built from | [registry/SOURCES.md](registry/SOURCES.md) |
 | Machine-readable data | [registry/CATALOG.csv](registry/CATALOG.csv) |
+| A system that actually runs | [Hub of Agents Data Integrity Layer](agents/hub-of-agents-data-integrity-layer.md#implementation) |
 
 ## The systems
 
@@ -163,11 +167,43 @@ merged, and each merged page says so at the top rather than hiding the seam.
 ## What is not here
 
 - **No prompts.** This is a catalogue of systems and roles, not a prompt dump.
-- **No code.** The implementation blocks live in the source conversations, not in this repo.
+- **No implementation code.** The code blocks from the source conversations live
+  there, not here. The only script in this repo is the one that checks it
+  ([scripts/verify_catalog.py](scripts/verify_catalog.py)). One system has since
+  been *reimplemented* elsewhere - see below - but nothing in this repository
+  runs.
 - **22 conversations with agent content are not catalogued in depth.** The archive
   holds 66 agent-bearing conversations; 44 were substantive enough to catalogue
   precisely. All 66 are listed in [registry/SOURCES.md](registry/SOURCES.md) so the
   denominator is visible.
+
+## One of these runs
+
+A catalogue of designs invites one question: did any of it work? Nothing here
+was ever executed - the conversations produced code that was never run, and
+this repository holds no implementation.
+
+One system has now been built: the **Hub of Agents Data Integrity Layer**
+(2026-05-31) executes on
+[atlas-orchestrator](https://github.com/MuhammadAiez/atlas-orchestrator) as
+[`examples/hub_of_agents.py`](https://github.com/MuhammadAiez/atlas-orchestrator/blob/main/examples/hub_of_agents.py),
+offline and with no API key. Its five Charter governance rules - validation
+before persistence, repair before storage, approval before a write, one writer
+for the central database, a uniform interface per hub - are enforced there as
+mechanisms rather than described as prose.
+
+It was chosen on evidence, not preference. Of the pages whose named tools have
+standard-library equivalents, it is the one with the most agents whose tools
+the source conversation actually named - 4 of its 6, against 3 for the
+runner-up - and its five governance rules each map onto a mechanism the
+orchestrator already has. So it could be built without inventing a tool or
+taking on a dependency.
+
+The architecture is the original's. The code is not: the source specified C
+with pthreads, libcurl and libgit2, and the libgit2 commit repair is not
+implemented. The page
+[says so](agents/hub-of-agents-data-integrity-layer.md#implementation), and so
+does the program when it runs.
 
 ## Method
 
@@ -178,6 +214,52 @@ merged, and each merged page says so at the top rather than hiding the seam.
    strict schema and instructed to extract only what is explicit.
 4. **Merge** duplicate families, **filter** personas that were not agents in the
    system, and **render** one page per system.
+
+## Verifying the figures
+
+Every number on this page is derived, not typed, and a script checks that it
+still is:
+
+```bash
+python scripts/verify_catalog.py          # 601 checks
+python scripts/verify_catalog.py --quiet  # failures only
+```
+
+It asserts what this repository claims about itself:
+
+| Claim | Check |
+|---|---|
+| 240 agents across 40 systems | the headline, the index, and the CSV all sum the same |
+| Each page's count is real | declared count = rows in its agent table = CSV row |
+| The maturity split | the summary table is recounted from the CSV |
+| Every system is reachable | one index row per page, every link resolves |
+| 66 agent-bearing conversations | SOURCES' stated total matches its own table |
+| The inclusion bar | every listed conversation scores at or above the stated bar of 15 |
+| **44 catalogued** | recomputed as the distinct conversations the 40 pages cite |
+| **22 not catalogued** | recomputed as 66 minus those 44 |
+| Two families were merged | recounted as the pages citing more than one conversation, each of which must disclose it |
+| One system per conversation | no conversation is cited by two pages |
+| **Nothing is invented** | every conversation a page cites is in SOURCES, matched on date |
+
+The last one is load-bearing: a page cannot cite a conversation outside the
+declared archive. It runs in CI on every pull request, so the figures and the
+pages cannot drift apart silently.
+
+**One figure is attested, not derived.** The archive held 242 conversations
+before scoring - a fact about the source export, not about anything in this
+repository, so no script here can recompute it. What is checked is that it is
+stated and consistent with what *is* countable: the archive cannot be smaller
+than the 66 agent-bearing conversations drawn from it, and the method's counts
+must match the summary's.
+
+[registry/SOURCES.md](registry/SOURCES.md) also states the bar those 66 had to
+clear - 15 or more agent mentions - and the checker enforces it, so the source
+set cannot quietly widen to take in thinner material. That constrains the
+selection in one direction only. It cannot prove the reverse, because a
+conversation above the bar was still excluded on reading if it described no
+system; making the 66 fully reproducible would take a manifest of all 242 rows,
+which is not published here. Every other number on this page is recomputed from
+the data.
 
 ## Provenance
 

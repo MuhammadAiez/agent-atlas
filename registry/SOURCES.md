@@ -6,6 +6,13 @@ documents what is below, and nothing here is invented.
 
 **Total conversations with agent content:** 66
 
+**Inclusion bar:** 15 or more agent mentions. Every row below clears it, and
+`scripts/verify_catalog.py` enforces it, so the source set cannot quietly widen
+to take in thinner material. The bar is necessary but not sufficient: a
+conversation that merely mentioned the word "agent" without describing a system
+was excluded on reading even when it scored above the bar, so the bar alone does
+not reconstruct this table from the archive.
+
 | Date | Conversation | Agent mentions | Governance signals | Frameworks seen |
 |---|---|---:|---:|---|
 | 2026-11-15 | Self-Inverse-Engineering Agent System | 23 | 9 | - |
