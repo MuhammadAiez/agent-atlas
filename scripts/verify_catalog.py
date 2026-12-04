@@ -294,6 +294,137 @@ def check_sources(report: Report, pages: dict[str, str]) -> None:
                  "; ".join(f"{s} cites {m}" for s, m in sorted(unlisted.items())))
 
 
+def check_derived_figures(report: Report, pages: dict[str, str],
+                          rows: list[dict[str, str]]) -> None:
+    """The provenance arithmetic: 66 agent-bearing, 44 catalogued, 22 not.
+
+    These read like figures only the author could know, but all three fall out
+    of the repository. The 44 is the number of distinct conversations the 40
+    pages cite; the 22 is what is left of SOURCES after those; and the merge
+    count is the number of pages citing more than one conversation. Only the
+    size of the whole archive is outside the data - see ``check_attested``.
+    """
+    print("\nDerived figures")
+    readme = README.read_text(encoding="utf-8")
+    sources_rows = [r for r in table_rows(SOURCES.read_text(encoding="utf-8"))
+                    if len(r) >= 2]
+
+    cited: list[tuple[str, str]] = []
+    owners: dict[tuple[str, str], list[str]] = {}
+    for slug, page in sorted(pages.items()):
+        page_cites = [(r[1], r[0]) for r in table_rows(section(page, "Sources"))
+                      if len(r) >= 2]
+        cited += page_cites
+        for key in page_cites:
+            owners.setdefault(key, []).append(slug)
+
+    distinct = len(set(cited))
+
+    # A conversation describes one system. Two pages citing it would mean a
+    # family was split, not merged - and would double-count the catalogued set.
+    shared = {k: v for k, v in owners.items() if len(v) > 1}
+    report.check("no conversation is cited by two systems", not shared,
+                 "; ".join(f"{k[1]!r} cited by {v}" for k, v in sorted(shared.items())))
+
+    catalogued = re.search(r"(\d+) were substantive enough", readme)
+    if report.check("README states how many were catalogued",
+                    catalogued is not None, "claim not found"):
+        report.check("catalogued count equals the conversations the pages cite",
+                     int(catalogued.group(1)) == distinct,
+                     f"README says {catalogued.group(1)}, pages cite {distinct} distinct")
+
+    uncatalogued = re.search(
+        r"\*\*(\d+) conversations with agent content are not catalogued", readme)
+    if report.check("README states how many were left out",
+                    uncatalogued is not None, "claim not found"):
+        remainder = len(sources_rows) - distinct
+        report.check("left-out count is SOURCES minus the catalogued",
+                     int(uncatalogued.group(1)) == remainder,
+                     f"README says {uncatalogued.group(1)}, "
+                     f"{len(sources_rows)} - {distinct} = {remainder}")
+
+    # The CSV carries its own count of sources per system; it must agree with
+    # the page it describes, and with the catalogued total.
+    by_slug = {r["slug"]: r for r in rows}
+    for slug, page in sorted(pages.items()):
+        row = by_slug.get(slug)
+        if row is None or "sources" not in row:
+            continue
+        actual = len([r for r in table_rows(section(page, "Sources")) if len(r) >= 2])
+        report.check(f"{slug}: CSV source count matches its citations",
+                     int(row["sources"]) == actual,
+                     f"csv={row['sources']} page cites {actual}")
+
+    if rows and "sources" in rows[0]:
+        total = sum(int(r["sources"]) for r in rows)
+        report.check("CSV source counts sum to the catalogued total",
+                     total == distinct, f"csv sums to {total}, pages cite {distinct}")
+
+    merged = sorted(slug for slug, page in pages.items()
+                    if len([r for r in table_rows(section(page, "Sources"))
+                            if len(r) >= 2]) > 1)
+    words = {"one": 1, "Two": 2, "two": 2, "Three": 3, "three": 3}
+    claim = re.search(r"(\w+) families were \*\*documented more than once",
+                      readme)
+    if report.check("README states how many families were merged",
+                    claim is not None, "claim not found"):
+        expected = words.get(claim.group(1))
+        report.check("merged-family count matches the pages",
+                     expected == len(merged),
+                     f"README says {claim.group(1)!r}, "
+                     f"{len(merged)} page(s) cite more than one source: {merged}")
+        # The README promises each merged page "says so at the top". Both such
+        # pages follow one convention: an italic line in the preamble, before
+        # the first section, beginning "Documented ..." - "Documented twice",
+        # "Documented across four conversations".
+        for slug in merged:
+            preamble = pages[slug].split("## Agents")[0]
+            disclosed = [
+                line for line in preamble.splitlines()
+                if line.strip().startswith("*") and line.strip().endswith("*")
+                and re.match(r"\*+documented\b", line.strip(), re.IGNORECASE)
+            ]
+            report.check(f"{slug}: discloses the merge in its preamble",
+                         bool(disclosed),
+                         "no italic 'Documented ...' line above the first section")
+
+
+def check_attested(report: Report) -> None:
+    """The one figure that is not in the data: the size of the whole archive.
+
+    242 is a fact about the author's export, not about this repository, so it
+    cannot be recomputed here. What can be checked is that it is stated, and
+    that it is consistent with the counts that are checkable.
+    """
+    print("\nAttested figures")
+    readme = README.read_text(encoding="utf-8")
+    sources_rows = [r for r in table_rows(SOURCES.read_text(encoding="utf-8"))
+                    if len(r) >= 2]
+
+    scored = re.search(r"\*\*Score\*\* all (\d+) conversations", readme)
+    if report.check("README states the size of the archive scored",
+                    scored is not None, "claim not found"):
+        total = int(scored.group(1))
+        report.check("the archive is at least as large as its agent-bearing subset",
+                     total >= len(sources_rows),
+                     f"claims {total} scored but SOURCES lists {len(sources_rows)}")
+
+    digested = re.search(r"\*\*Digest\*\* the (\d+) that qualified", readme)
+    if report.check("README states how many qualified", digested is not None,
+                    "claim not found"):
+        report.check("the qualified count equals the SOURCES table",
+                     int(digested.group(1)) == len(sources_rows),
+                     f"claims {digested.group(1)}, SOURCES lists {len(sources_rows)}")
+
+    method = re.search(r"\*\*Catalogue\*\* (\d+) substantive digests", readme)
+    claim = re.search(r"(\d+) were substantive enough", readme)
+    if report.check("the method and the summary agree on the catalogued count",
+                    method is not None and claim is not None, "claim not found"):
+        report.check("method's catalogued count matches the summary's",
+                     method.group(1) == claim.group(1),
+                     f"method says {method.group(1)}, summary says {claim.group(1)}")
+
+
 def check_links(report: Report) -> None:
     print("\nLinks")
     broken = []
@@ -327,6 +458,8 @@ def main() -> int:
     check_catalog(report, pages, rows)
     check_readme(report, rows)
     check_sources(report, pages)
+    check_derived_figures(report, pages, rows)
+    check_attested(report)
     check_links(report)
 
     print(f"\n{report.checks} checks, {len(report.failures)} failed")

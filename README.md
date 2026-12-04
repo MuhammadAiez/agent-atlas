@@ -190,7 +190,7 @@ Every number on this page is derived, not typed, and a script checks that it
 still is:
 
 ```bash
-python scripts/verify_catalog.py          # 541 checks
+python scripts/verify_catalog.py          # 597 checks
 python scripts/verify_catalog.py --quiet  # failures only
 ```
 
@@ -202,12 +202,24 @@ It asserts what this repository claims about itself:
 | Each page's count is real | declared count = rows in its agent table = CSV row |
 | The maturity split | the summary table is recounted from the CSV |
 | Every system is reachable | one index row per page, every link resolves |
-| The denominator is visible | SOURCES' stated total matches its own table |
+| 66 agent-bearing conversations | SOURCES' stated total matches its own table |
+| **44 catalogued** | recomputed as the distinct conversations the 40 pages cite |
+| **22 not catalogued** | recomputed as 66 minus those 44 |
+| Two families were merged | recounted as the pages citing more than one conversation, each of which must disclose it |
+| One system per conversation | no conversation is cited by two pages |
 | **Nothing is invented** | every conversation a page cites is in SOURCES, matched on date |
 
-The last one is the load-bearing check: a page cannot cite a conversation that
-is not in the declared archive. It runs in CI on every pull request, so the
-figures and the pages cannot drift apart silently.
+The last one is load-bearing: a page cannot cite a conversation outside the
+declared archive. It runs in CI on every pull request, so the figures and the
+pages cannot drift apart silently.
+
+**One figure is attested, not derived.** The archive held 242 conversations
+before scoring - a fact about the source export, not about anything in this
+repository, so no script here can recompute it. What is checked is that it is
+stated and that it is consistent with what *is* countable: the archive cannot
+be smaller than the 66 agent-bearing conversations drawn from it, and the
+method's counts must match the summary's. Every other number on this page is
+recomputed from the data.
 
 ## Provenance
 
