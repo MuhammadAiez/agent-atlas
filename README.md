@@ -190,7 +190,7 @@ Every number on this page is derived, not typed, and a script checks that it
 still is:
 
 ```bash
-python scripts/verify_catalog.py          # 597 checks
+python scripts/verify_catalog.py          # 601 checks
 python scripts/verify_catalog.py --quiet  # failures only
 ```
 
@@ -203,6 +203,7 @@ It asserts what this repository claims about itself:
 | The maturity split | the summary table is recounted from the CSV |
 | Every system is reachable | one index row per page, every link resolves |
 | 66 agent-bearing conversations | SOURCES' stated total matches its own table |
+| The inclusion bar | every listed conversation scores at or above the stated bar of 15 |
 | **44 catalogued** | recomputed as the distinct conversations the 40 pages cite |
 | **22 not catalogued** | recomputed as 66 minus those 44 |
 | Two families were merged | recounted as the pages citing more than one conversation, each of which must disclose it |
@@ -216,10 +217,18 @@ pages cannot drift apart silently.
 **One figure is attested, not derived.** The archive held 242 conversations
 before scoring - a fact about the source export, not about anything in this
 repository, so no script here can recompute it. What is checked is that it is
-stated and that it is consistent with what *is* countable: the archive cannot
-be smaller than the 66 agent-bearing conversations drawn from it, and the
-method's counts must match the summary's. Every other number on this page is
-recomputed from the data.
+stated and consistent with what *is* countable: the archive cannot be smaller
+than the 66 agent-bearing conversations drawn from it, and the method's counts
+must match the summary's.
+
+[registry/SOURCES.md](registry/SOURCES.md) also states the bar those 66 had to
+clear - 15 or more agent mentions - and the checker enforces it, so the source
+set cannot quietly widen to take in thinner material. That constrains the
+selection in one direction only. It cannot prove the reverse, because a
+conversation above the bar was still excluded on reading if it described no
+system; making the 66 fully reproducible would take a manifest of all 242 rows,
+which is not published here. Every other number on this page is recomputed from
+the data.
 
 ## Provenance
 

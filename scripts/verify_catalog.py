@@ -260,6 +260,28 @@ def check_sources(report: Report, pages: dict[str, str]) -> None:
     # (date, normalised title) pairs, so a citation is matched on both.
     listed = [(r[0], normalise_title(r[1])) for r in rows]
 
+    # The inclusion bar makes the selection checkable in one direction: nothing
+    # below the stated score got in. It cannot prove the reverse - a
+    # conversation above the bar may still have been excluded on reading for
+    # describing no system - so this checks containment, not reconstruction.
+    bar = re.search(r"\*\*Inclusion bar:\*\*\s*(\d+) or more agent mentions", text)
+    if report.check("SOURCES states an inclusion bar", bar is not None,
+                    "claim not found"):
+        threshold = int(bar.group(1))
+        scored = [r for r in rows if len(r) >= 3 and r[2].isdigit()]
+        report.check("every listed conversation carries a numeric score",
+                     len(scored) == len(rows),
+                     f"{len(rows) - len(scored)} row(s) without a score")
+        below = [(r[1], r[2]) for r in scored if int(r[2]) < threshold]
+        report.check(f"every listed conversation clears the bar of {threshold}",
+                     not below,
+                     "; ".join(f"{t!r} scores {s}" for t, s in below))
+        if scored:
+            floor = min(int(r[2]) for r in scored)
+            report.check("the stated bar is not above the table's own floor",
+                         threshold <= floor,
+                         f"bar is {threshold} but the lowest row scores {floor}")
+
     claimed = re.search(r"\*\*Total conversations with agent content:\*\*\s*(\d+)", text)
     if report.check("SOURCES states a total", claimed is not None, "claim not found"):
         report.check("SOURCES total matches its own table",
