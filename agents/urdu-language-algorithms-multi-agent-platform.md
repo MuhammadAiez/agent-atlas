@@ -34,6 +34,47 @@ Hierarchical 3-layer multi-agent architecture (1 superintendent, 7 domain superv
 - Error analysis and recovery plans are routed through the LLM (GeneralIntelligence.analyze_error) acting as a fault-tolerant system architect.
 - recover_state() resets an agent to its last known good state after repeated failures.
 
+## Implementation
+
+This system has a runnable implementation:
+[`atlas/systems/urdu_language_algorithms.py`](https://github.com/MuhammadAiez/atlas-orchestrator/blob/main/atlas/systems/urdu_language_algorithms.py)
+in atlas-orchestrator, reachable from an install as
+`atlas systems urdu-language-algorithms-multi-agent-platform --run`. It runs
+offline, with no API key and no dependencies.
+
+It runs at the size the design states: one Superintendent, seven domain
+supervisors and forty workers, forty-eight agents on one asynchronous bus.
+That makes it a test of topology rather than of throughput - one governor and
+one audit sink addressed by forty-eight registered participants across three
+levels. Nothing in the run says what the platform would do under real load,
+and the implementation says so.
+
+It expresses the architecture above, not the original code. The source
+specified FastAPI, an OpenAI `AsyncOpenAI` client on gpt-4-turbo, Redis
+Pub/Sub and docker-compose; the implementation substitutes the standard
+library - `http.server` for FastAPI, a local stub endpoint for gpt-4-turbo,
+an in-process bus for Redis Pub/Sub - and keeps sqlite3, which the design
+asked for anyway. It **does not implement** machine translation or
+docker-compose deployment.
+
+All four rules in Governance above are enforced as mechanisms. The one worth
+running it for is the third: error analysis is routed to the mind over a real
+socket, and the run **closes that socket** to prove the routing is real. The
+resulting plan is labelled as a local default, never attributed to a model
+that did not answer. The model behind the endpoint is a stub, which is
+declared; the routing and its honesty are not.
+
+Translation is **refused rather than stubbed**. The design lists it among the
+workers' tasks and no model ships with the implementation, so `translate`
+raises instead of returning plausible text, and the policy gate refuses it
+before it can run.
+
+The Urdu work is real where it can be. Script detection, Urdu-versus-Arabic
+discrimination by the letters Urdu has and Arabic does not, caselessness and
+Extended Arabic-Indic digits are all properties of the Unicode database,
+checked at runtime with `unicodedata`. Those are facts about Unicode, not
+claims about language.
+
 ## Sources
 
 | Conversation | Date |

@@ -36,6 +36,44 @@ Three-level hierarchical multi-agent architecture (L0 orchestrator -> L1 domain 
 - The L0 SystemOrchestrator performs global health monitoring, load balancing, and agent lifecycle control across the hierarchy.
 - LLM API credentials are supplied through environment variables (OPENAI_API_KEY) loaded via Pydantic settings from a .env.example template rather than hardcoded keys.
 
+## Implementation
+
+This system has a runnable implementation:
+[`atlas/systems/urdu_learning.py`](https://github.com/MuhammadAiez/atlas-orchestrator/blob/main/atlas/systems/urdu_learning.py)
+in atlas-orchestrator, reachable from an install as
+`atlas systems urdu-learning-multi-agent-platform --run`. It runs offline,
+with no API key and no dependencies.
+
+**Eleven agents run, not the designed 47-52.** The source names eleven and
+states a total of roughly 47-52, of which 40-45 are L2 workers it never
+names. Those are not instantiated. Inventing thirty-six agent names to reach
+a headline figure would break this catalogue's one rule, that nothing here
+was invented. The consequence is visible in the run: four of the five named
+supervisors have no named worker and refuse rather than guess, which is the
+honest shape of an incomplete design, so the implementation asserts it
+instead of hiding it.
+
+It expresses the architecture above, not the original code. The source
+specified Redis Pub/Sub, Pydantic settings, GPT-4 or a local Llama 3 via
+Ollama, Docker and optional Kubernetes; the implementation substitutes an
+in-process bus, a local stub endpoint and `atlas.secrets` for Pydantic's env
+loading, and **does not implement** Docker or docker-compose deployment, the
+Kubernetes manifests and nginx, or the unnamed workers.
+
+All four rules in Governance above are enforced as mechanisms. Two are worth
+running it for. An agent whose heal fails is driven to the critical state and
+**stops itself**, and the run then asserts that the other ten keep serving
+and the platform still answers - the rule is worth nothing if the platform
+dies with the agent. And the credential rule is enforced by a check rather
+than a convention: `atlas.secrets` reads the shipped package's AST looking
+for an embedded key, with three probes showing the check is not vacuous - a
+prefixed key, an unprefixed one under a sensitive name, and prose that merely
+looks key-shaped and must not be flagged.
+
+That credential check is the most reusable thing either Urdu system produced.
+Five systems in this catalogue state the same rule in nearly the same words,
+which is why it became a library module rather than part of this one.
+
 ## Sources
 
 | Conversation | Date |
