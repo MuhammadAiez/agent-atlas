@@ -45,6 +45,49 @@ Layered control-plane architecture (L0 frozen core, L1 runtime with CELL sandbox
 - The curator agent runs read-only except writing to _proposals/, and a threat-detection job scans all proposals.
 - Human-override controls, consent, data minimization, redaction, rate limits, bias check, explainability, and incident disclosure are mandatory guardrails.
 
+## Implementation
+
+This system has a runnable implementation:
+[`atlas/systems/aurgus_control_plane.py`](https://github.com/MuhammadAiez/atlas-orchestrator/blob/main/atlas/systems/aurgus_control_plane.py)
+in atlas-orchestrator, reachable from an install as
+`atlas systems aurgus-control-plane --run`. It runs offline, with no API key
+and no dependencies.
+
+It expresses the architecture above, not the original stack. The source
+conversation specified an eight-layer control plane with MCP servers
+(skill-repo, eval-harness, governance-audit), an Obsidian vault as the skill
+source, GitHub Actions workflows and a REST API on `/v1/*`; none of that is in
+this repository and none was reproduced. What runs is the governance of the
+promotion path, against fixture skills on disk, following the design's own
+six-stage loop MEDIATE -> PREDICT -> GATE -> ACT -> RECORD -> LEARN.
+
+**Ten of the twelve governance rules above are enforced by a mechanism; two
+are not, and the implementation reports them as unmet rather than describing
+them as kept.** Rule 9 asks for per-plugin budgets capping *tokens per day*:
+wallclock and step caps per run are enforced, but there is no token accounting
+and no daily window, so the rule as written is not kept. Rule 12 bundles eight
+mandatory guardrails, of which four have mechanisms (human-override, rate
+limits, explainability, redaction) and four do not exist at all (consent, data
+minimization, bias check, incident disclosure); a rule half kept is reported
+unmet. `atlas.systems.get("aurgus-control-plane").unmet` returns both at
+runtime.
+
+Three substitutions trade a stronger mechanism for a weaker one and are named
+rather than glossed: path containment plus capability scoping stands in for
+CELL sandboxes, which confine a process where this refuses a request;
+append-only JSONL and SQLite stand in for an immutable audit log, which
+nothing cryptographically prevents a later hand from editing; and a second
+held-out scoring pass stands in for oracle or second-model review, there being
+no model here at all.
+
+Adopting this system found a defect in the orchestrator itself. Four of the
+forty catalogued systems name an agent "Orchestrator", and the runtime's own
+orchestrator answers to that name on its message bus. A worker registered
+under it took the orchestrator's replies: the step reported success with its
+output silently dropped, and the run then timed out waiting for itself.
+`Atlas.worker` now refuses the name with an error that says what to use
+instead, and the scaffold generator no longer emits it.
+
 ## Sources
 
 | Conversation | Date |
