@@ -33,7 +33,7 @@ Every page is transcribed from the source material:
 | A specific system | the index below |
 | Every conversation this was built from | [registry/SOURCES.md](registry/SOURCES.md) |
 | Machine-readable data | [registry/CATALOG.csv](registry/CATALOG.csv) |
-| The systems that actually run | [Hub of Agents](agents/hub-of-agents-data-integrity-layer.md#implementation), [FDE Reflex Arc](agents/fde-reflex-arc-infrastructure.md#implementation) |
+| The systems that actually run | [Hub of Agents](agents/hub-of-agents-data-integrity-layer.md#implementation), [FDE Reflex Arc](agents/fde-reflex-arc-infrastructure.md#implementation), [Urdu Language Algorithms](agents/urdu-language-algorithms-multi-agent-platform.md#implementation), [Urdu Learning](agents/urdu-learning-multi-agent-platform.md#implementation) |
 
 ## The systems
 
@@ -177,42 +177,66 @@ merged, and each merged page says so at the top rather than hiding the seam.
   precisely. All 66 are listed in [registry/SOURCES.md](registry/SOURCES.md) so the
   denominator is visible.
 
-## Two of these run
+## Four of these run
 
 A catalogue of designs invites one question: did any of it work? Nothing here
 was ever executed - the conversations produced code that was never run, and
 this repository holds no implementation.
 
-Two systems have now been built, and both run on
+Four systems have now been built, and all four run on
 [atlas-orchestrator](https://github.com/MuhammadAiez/atlas-orchestrator)
 offline, with no API key and no dependencies:
 
-| System | Designed | Governance enforced |
-|---|---|---|
-| [Hub of Agents Data Integrity Layer](agents/hub-of-agents-data-integrity-layer.md#implementation) | 2026-05-31 | 5 of 5 rules |
-| [FDE Reflex Arc Infrastructure](agents/fde-reflex-arc-infrastructure.md#implementation) | 2026-09-22 | 6 of 8 rules |
+| System | Designed | Named here | Agents running | Governance enforced |
+|---|---|---|---|---|
+| [Hub of Agents Data Integrity Layer](agents/hub-of-agents-data-integrity-layer.md#implementation) | 2026-05-31 | 6 | 6 | 5 of 5 rules |
+| [Urdu Learning Multi-Agent Platform](agents/urdu-learning-multi-agent-platform.md#implementation) | 2026-04-30 | 11 | 11 | 4 of 4 rules |
+| [Urdu Language Algorithms Multi-Agent Platform](agents/urdu-language-algorithms-multi-agent-platform.md#implementation) | 2026-05-25 | 9 | 48 | 4 of 4 rules |
+| [FDE Reflex Arc Infrastructure](agents/fde-reflex-arc-infrastructure.md#implementation) | 2026-09-22 | 5 | 5 | 6 of 8 rules |
+
+The two counts differ for the Urdu systems, in opposite directions, and both
+differences are the catalogue's conventions showing through. The Urdu
+Algorithms page has nine agent rows, one of which reads `worker_01 -
+worker_40` and stands for forty agents, so nine named rows become
+forty-eight running. The Urdu Learning page names eleven agents and states a
+total of 47-52; the implementation runs the eleven and leaves the rest
+absent, because they are never named.
 
 ```bash
 pip install atlas-governed
 atlas systems                 # which run, and how much of their governance holds
 ```
 
-Both were chosen on evidence rather than preference. Of the pages whose named
-tools have standard-library equivalents, these two have the most agents whose
-tools the source conversation actually named - 4 of the Hub's 6, then 3 of the
-Reflex Arc's 5 - and their governance rules map onto mechanisms the
-orchestrator already has, so they could be built without inventing a tool or
-taking on a dependency.
+The Hub and the Reflex Arc were chosen on evidence rather than preference:
+of the pages whose named tools have standard-library equivalents, those two
+had the most agents whose tools the source conversation actually named.
 
-What makes them worth running is that each implementation's governance claims
-are **measured, not asserted**. The Reflex Arc's central rule is that a Spoke
-must keep working when the Hub goes dark; the implementation stops the Hub's
-socket and runs the Spoke again. And where a rule is *not* kept - GitOps
-reconciliation, image signing - the runtime says so, rule by rule, instead of
-omitting it.
+The two Urdu platforms were chosen for a different reason. They are **the
+same system designed twice**, 25 days apart, and comparing them says
+something the pages alone do not. The April design describes self-healing;
+the May one specifies it, down to three retries with exponential backoff and
+a fallback. Confidence rose from medium to high in between. Both converged on
+the hierarchy and the message bus that the orchestrator was later built
+around, independently of it.
+
+What makes all four worth running is that each implementation's governance
+claims are **measured, not asserted**. The Reflex Arc's central rule is that
+a Spoke must keep working when the Hub goes dark; the implementation stops
+the Hub's socket and runs the Spoke again. The Urdu algorithms platform
+routes error analysis to an LLM mind over a real socket, then closes it, and
+asserts that the resulting plan is labelled a local default rather than
+attributed to a model that never answered. And where a rule is *not* kept -
+GitOps reconciliation, image signing - the runtime says so, rule by rule,
+instead of omitting it.
+
+Two things these implementations refuse to do are worth naming. Machine
+translation is **refused rather than stubbed**: no model ships with the
+package, so `translate` raises instead of returning plausible Urdu. And the
+forty-odd unnamed workers are simply absent, because inventing names to
+reach a headline figure would break this catalogue's one rule.
 
 Across the whole catalogue that arithmetic is unflattering and deliberately
-visible: **265 governance rules designed, 11 enforced in code.** The library
+visible: **265 governance rules designed, 19 enforced in code.** The library
 reports those two numbers side by side.
 
 ## Method
