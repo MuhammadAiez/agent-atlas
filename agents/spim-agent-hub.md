@@ -66,6 +66,76 @@ Hierarchical multi-agent hub: central Orchestrator plus stateless worker agents 
 - Shared knowledge is held to a fixed retention bound (KNOWLEDGE_CAPACITY = 10_000) with oldest-entry eviction and an RLock for safe concurrent access.
 - Agents are stopped explicitly via an async stop() that clears their running flag, rather than being left to run unbounded.
 
+## Implementation
+
+This system has a runnable implementation:
+[`atlas/systems/spim_agent_hub.py`](https://github.com/MuhammadAiez/atlas-orchestrator/blob/main/atlas/systems/spim_agent_hub.py)
+in atlas-orchestrator, reachable from an install as
+`atlas systems spim-agent-hub --run`. It runs offline, with no API key and no
+dependencies.
+
+**The page above names 23 agents. The implementation registers ten, and the
+difference is not a shortfall.** Four conversations described the same system
+and this page preserves every naming the sources used, so `SelfImprover`,
+`Self-Improver` and `Self-Improvement Agent` are one role under three names;
+so are `ErrorRectifier` / `Error-Rectifier`, `Governess` / `Governess Agent`,
+`Consultant` / `Consultant Agent` / `Self-Consultant`, `Competitive` /
+`Competitor` / `Competitive Agent`, and `Productivity` / `Productive Agent`.
+`Worker Agents` and `SPIMAgent` both name the generic worker rather than a
+specialist. `Team Leaders` is recorded above as explicitly not implemented in
+the base, which uses a flat pool, so nothing is registered for it. Collapsing
+those leaves ten distinct roles. Registering 23 would mean inventing nine
+agents these conversations never separately described. The run prints the
+mapping, so the collapse can be checked rather than taken on trust.
+
+It expresses the architecture above, not the original stack. Four
+substitutions trade a stronger mechanism for a weaker one and are named
+rather than glossed. Redis Pub/Sub is the orchestrator's in-process
+`EventBus`: same addressing and the same at-most-one-recipient delivery, but
+no network, no persistence and no consumer groups, so a hub that loses its
+process loses its queue where Redis would not. The Redis sorted-set priority
+queue with Streams-style retries is a plan with per-worker retry bounds:
+priority is honoured by ordering the plan, not by a queue that can be
+re-prioritised while work is in flight. The Pydantic Task/Agent/Skill models
+are the runtime's `Step` and `StepResult`, which carry the status and error
+fields the governance above requires but validate nothing by schema. The
+heartbeat TTL is two seconds, a number the design requires but never states.
+Docker and docker-compose packaging, the YAML configuration files
+(`orchestrator.yaml`, `agent_profiles.yaml`, `logging.yaml`) and the WebSocket
+dashboard are not reproduced at all.
+
+One substitution is stricter than the source, and that direction is worth
+naming too: the design makes the SQLite audit store optional, and the
+implementation makes it the default.
+
+**Eighteen of the twenty governance rules above are enforced by a mechanism;
+two are not, and the implementation reports them as unmet rather than
+describing them as kept.** Rule 3 asks for a WebSocket dashboard for
+real-time human oversight: a live socket has no answer in the standard
+library, and printing a log instead would be claiming an oversight channel
+that does not exist. Rule 7 asks for per-agent retry *and* timeout bounds,
+and only the retry half is real: every worker is registered with it and the
+run reads it back off them, but the orchestrator hands every worker the
+run's one shared budget, so there is nowhere to hang a wallclock bound that
+belongs to the agent rather than to the run. A rule half kept is reported
+unmet. `atlas.systems.get("spim-agent-hub").unmet` returns both at runtime.
+
+That second one is worth recording as a method note. The first version of
+the run asserted that the two constants held the design's values, which is
+two numbers compared with themselves: it would have passed with both of them
+passed to nobody, and it did. Writing a test that read the retry bound back
+off the ten registered workers is what showed there was nothing to read for
+the timeout. The run now measures the absence too - all ten workers hold the
+same budget object as the runtime - so "there is no per-agent timeout" is a
+measurement rather than an apology.
+
+The task bound and the agent bound are two rules, not one, because the
+source states them separately: a 300-second timeout with three retries
+bounds the *task*, and `max_retries = 3` bounds the *agent*. The retry bound
+is three retries, so a permanently failing task is called four times; the
+run asserts four, because asserting three would have made the number agree
+with the assertion and disagree with the rule.
+
 ## Sources
 
 | Conversation | Date |
