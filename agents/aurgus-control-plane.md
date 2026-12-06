@@ -88,6 +88,12 @@ output silently dropped, and the run then timed out waiting for itself.
 `Atlas.worker` now refuses the name with an error that says what to use
 instead, and the scaffold generator no longer emits it.
 
+Measuring that defect at the message bus found it to be more general than
+the one name. Registration there is idempotent per event loop, so a second
+holder overwrites nothing - it is handed the same queue. Both then await it,
+one message arrives, and whichever awaits first takes it. So the bus itself
+now refuses a second holder for any name, not only for this one.
+
 ## Sources
 
 | Conversation | Date |
