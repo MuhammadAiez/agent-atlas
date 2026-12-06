@@ -33,7 +33,7 @@ Every page is transcribed from the source material:
 | A specific system | the index below |
 | Every conversation this was built from | [registry/SOURCES.md](registry/SOURCES.md) |
 | Machine-readable data | [registry/CATALOG.csv](registry/CATALOG.csv) |
-| The systems that actually run | [Hub of Agents](agents/hub-of-agents-data-integrity-layer.md#implementation), [FDE Reflex Arc](agents/fde-reflex-arc-infrastructure.md#implementation), [Urdu Language Algorithms](agents/urdu-language-algorithms-multi-agent-platform.md#implementation), [Urdu Learning](agents/urdu-learning-multi-agent-platform.md#implementation) |
+| The systems that actually run | [Hub of Agents](agents/hub-of-agents-data-integrity-layer.md#implementation), [FDE Reflex Arc](agents/fde-reflex-arc-infrastructure.md#implementation), [Urdu Language Algorithms](agents/urdu-language-algorithms-multi-agent-platform.md#implementation), [Urdu Learning](agents/urdu-learning-multi-agent-platform.md#implementation), [AURGUS Control Plane](agents/aurgus-control-plane.md#implementation), [SPIM Agent Hub](agents/spim-agent-hub.md#implementation) |
 
 ## The systems
 
@@ -177,13 +177,13 @@ merged, and each merged page says so at the top rather than hiding the seam.
   precisely. All 66 are listed in [registry/SOURCES.md](registry/SOURCES.md) so the
   denominator is visible.
 
-## Four of these run
+## Six of these run
 
 A catalogue of designs invites one question: did any of it work? Nothing here
 was ever executed - the conversations produced code that was never run, and
 this repository holds no implementation.
 
-Four systems have now been built, and all four run on
+Six systems have now been built, and all six run on
 [atlas-orchestrator](https://github.com/MuhammadAiez/atlas-orchestrator)
 offline, with no API key and no dependencies:
 
@@ -193,14 +193,20 @@ offline, with no API key and no dependencies:
 | [Urdu Learning Multi-Agent Platform](agents/urdu-learning-multi-agent-platform.md#implementation) | 2026-04-30 | 11 | 11 | 4 of 4 rules |
 | [Urdu Language Algorithms Multi-Agent Platform](agents/urdu-language-algorithms-multi-agent-platform.md#implementation) | 2026-05-25 | 9 | 48 | 4 of 4 rules |
 | [FDE Reflex Arc Infrastructure](agents/fde-reflex-arc-infrastructure.md#implementation) | 2026-09-22 | 5 | 5 | 6 of 8 rules |
+| [AURGUS Control Plane](agents/aurgus-control-plane.md#implementation) | 2026-11-06 | 8 | 8 | 10 of 12 rules |
+| [SPIM Agent Hub](agents/spim-agent-hub.md#implementation) | 2026-07-19 | 23 | 10 | 18 of 20 rules |
 
-The two counts differ for the Urdu systems, in opposite directions, and both
-differences are the catalogue's conventions showing through. The Urdu
-Algorithms page has nine agent rows, one of which reads `worker_01 -
-worker_40` and stands for forty agents, so nine named rows become
-forty-eight running. The Urdu Learning page names eleven agents and states a
-total of 47-52; the implementation runs the eleven and leaves the rest
-absent, because they are never named.
+Three of the "named here" and "agents running" counts differ, and each
+difference is one of the catalogue's conventions showing through rather than
+a shortfall. The Urdu Algorithms page has nine agent rows, one of which
+reads `worker_01 - worker_40` and stands for forty agents, so nine named
+rows become forty-eight running. The Urdu Learning page names eleven agents
+and states a total of 47-52; the implementation runs the eleven and leaves
+the rest absent, because they are never named. The SPIM page names 23
+agents for what four conversations described as ten roles - `SelfImprover`,
+`Self-Improver` and `Self-Improvement Agent` are one role under three names
+- so 23 named rows become ten running, and the page says which name
+collapses into which role.
 
 ```bash
 pip install atlas-governed
@@ -219,7 +225,7 @@ a fallback. Confidence rose from medium to high in between. Both converged on
 the hierarchy and the message bus that the orchestrator was later built
 around, independently of it.
 
-What makes all four worth running is that each implementation's governance
+What makes all six worth running is that each implementation's governance
 claims are **measured, not asserted**. The Reflex Arc's central rule is that
 a Spoke must keep working when the Hub goes dark; the implementation stops
 the Hub's socket and runs the Spoke again. The Urdu algorithms platform
@@ -235,8 +241,16 @@ package, so `translate` raises instead of returning plausible Urdu. And the
 forty-odd unnamed workers are simply absent, because inventing names to
 reach a headline figure would break this catalogue's one rule.
 
+And where a rule is only half kept, the half is what counts. The SPIM hub's
+rule 7 asks for a per-agent retry bound *and* a per-agent timeout; the retry
+bound is carried by every worker and the timeout is applied to nothing, so
+the rule is reported unmet rather than ticked off. That one was found by
+writing a test, not by running the program: the run had been comparing two
+constants with themselves, which would have passed with both of them wired
+to nobody.
+
 Across the whole catalogue that arithmetic is unflattering and deliberately
-visible: **265 governance rules designed, 19 enforced in code.** The library
+visible: **265 governance rules designed, 47 enforced in code.** The library
 reports those two numbers side by side.
 
 ## Method

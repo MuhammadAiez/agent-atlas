@@ -53,8 +53,15 @@ class Report:
         print(f"  FAIL  {label} - {detail}")
 
     def check(self, label: str, condition: bool, detail: str = "") -> bool:
+        """``detail`` explains a failure, so it is printed only on one.
+
+        It used to be printed either way, which produced lines like
+        "ok  README states the size of the archive scored - claim not
+        found": a passing check reporting that it found nothing. The check
+        was sound; the line was not.
+        """
         if condition:
-            self.ok(label, detail)
+            self.ok(label)
         else:
             self.fail(label, detail or "condition not met")
         return condition
@@ -411,6 +418,78 @@ def check_derived_figures(report: Report, pages: dict[str, str],
                          "no italic 'Documented ...' line above the first section")
 
 
+def check_implementations(report: Report, pages: dict[str, str]) -> None:
+    """The README's account of which systems run, against the pages.
+
+    This section said four systems and 19 rules enforced while six ran and
+    47 were, and the verifier passed, because nothing here read it. A page
+    gains an "## Implementation" section when its system is built, so that
+    is the fact everything else is checked against.
+    """
+    print("\nImplementations")
+    readme = README.read_text(encoding="utf-8")
+    built = sorted(slug for slug, page in pages.items()
+                   if section(page, "Implementation"))
+
+    words = {4: "Four", 5: "Five", 6: "Six", 7: "Seven", 8: "Eight",
+             9: "Nine", 10: "Ten"}
+    heading = re.search(r"^## (\w+) of these run", readme, re.M)
+    if report.check("README has a heading for the systems that run",
+                    heading is not None, "heading not found"):
+        report.check("the heading's count is the number of built pages",
+                     words.get(len(built)) == heading.group(1),
+                     f"heading says {heading.group(1)!r}, "
+                     f"{len(built)} page(s) have an Implementation section")
+
+    linked = set(re.findall(r"agents/([a-z0-9-]+)\.md#implementation", readme))
+    report.check("every built system is linked from the README",
+                 set(built) <= linked,
+                 f"not linked: {sorted(set(built) - linked)}")
+    report.check("the README links no implementation that does not exist",
+                 linked <= set(built),
+                 f"linked but unbuilt: {sorted(linked - set(built))}")
+
+    # The per-system "X of Y rules" column, against each page's own
+    # governance list. Y is countable; X is the page's claim and is checked
+    # against the words the page uses for it.
+    table = re.search(r"\| System \| Designed \|.*?(?=\n\n)", readme, re.S)
+    if report.check("README tables the systems that run", table is not None,
+                    "table not found"):
+        enforced_total = 0
+        rows = [r for r in table_rows(table.group(0)) if len(r) >= 5]
+        report.check("the table has one row per built system",
+                     len(rows) == len(built),
+                     f"{len(rows)} row(s) for {len(built)} built system(s)")
+        for row in rows:
+            slug = re.search(r"agents/([a-z0-9-]+)\.md", row[0])
+            claim = re.match(r"(\d+) of (\d+) rules", row[4])
+            if slug is None or claim is None or slug.group(1) not in pages:
+                report.fail("a row names a system and a rule count",
+                            f"unreadable row: {row[0][:40]!r} / {row[4]!r}")
+                continue
+            enforced, stated = int(claim.group(1)), int(claim.group(2))
+            enforced_total += enforced
+            listed = len([line for line in
+                          section(pages[slug.group(1)], "Governance").splitlines()
+                          if line.startswith("- ")])
+            report.check(f"{slug.group(1)}: the rule total is the page's own",
+                         stated == listed,
+                         f"table says {stated}, the page lists {listed}")
+            report.check(f"{slug.group(1)}: enforced does not exceed stated",
+                         0 <= enforced <= stated,
+                         f"{enforced} of {stated}")
+
+        headline = re.search(
+            r"\*\*(\d+) governance rules designed, (\d+) enforced in code\.\*\*",
+            readme)
+        if report.check("README states the catalogue-wide arithmetic",
+                        headline is not None, "claim not found"):
+            report.check("the enforced figure is the table's own column",
+                         int(headline.group(2)) == enforced_total,
+                         f"headline says {headline.group(2)}, the table's "
+                         f"rows sum to {enforced_total}")
+
+
 def check_attested(report: Report) -> None:
     """The one figure that is not in the data: the size of the whole archive.
 
@@ -481,6 +560,7 @@ def main() -> int:
     check_readme(report, rows)
     check_sources(report, pages)
     check_derived_figures(report, pages, rows)
+    check_implementations(report, pages)
     check_attested(report)
     check_links(report)
 
