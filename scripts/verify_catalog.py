@@ -30,6 +30,14 @@ AGENTS = ROOT / "agents"
 CATALOG = ROOT / "registry" / "CATALOG.csv"
 SOURCES = ROOT / "registry" / "SOURCES.md"
 README = ROOT / "README.md"
+CONTRIBUTING = ROOT / "CONTRIBUTING.md"
+
+# The eight groups this script prints, in order. CONTRIBUTING.md tabulates
+# them for a contributor, so they are data here rather than only headings:
+# a group renamed or reordered without the document following is the same
+# drift this repository keeps finding in prose nobody reads back.
+CHECK_GROUPS = ("Pages", "Catalogue", "README", "Sources", "Derived figures",
+                "Implementations", "Attested figures", "Links")
 
 REQUIRED_SECTIONS = ["Agents", "Architecture", "Governance", "Sources"]
 MATURITIES = {"specified", "partial", "concept"}
@@ -97,6 +105,38 @@ def normalise_title(value: str) -> str:
     that is only a difference of rendering.
     """
     return re.sub(r"[^a-z0-9]", "", value.lower())
+
+
+def names_a_tool(page: str) -> bool:
+    """Does any agent on this page have a named tool?
+
+    Mirrors ``atlas.catalog.System.tools_specified`` in the orchestrator,
+    which reads the same Tools column out of the shipped catalogue data. The
+    two must agree: a count derived here that disagrees with the one the
+    library reports would make a figure true in one repository and false in
+    the other, which is the drift this script exists to stop.
+    """
+    for line in section(page, "Agents").splitlines():
+        if not line.strip().startswith("|") or "---" in line:
+            continue
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if len(cells) < 3 or cells[0] == "Agent":
+            continue
+        if cells[2].lower() not in ("not specified", "", "-"):
+            return True
+    return False
+
+
+def rule_count(page: str) -> int:
+    """How many governance rules a page states.
+
+    A rule is a top-level bullet under ``## Governance``. Three checks now
+    count them - the per-system column, the catalogue-wide denominator and
+    CONTRIBUTING.md's total - and they must count the same way or they can
+    disagree while all three pass.
+    """
+    return len([line for line in section(page, "Governance").splitlines()
+                if line.startswith("- ")])
 
 
 def section(text: str, name: str) -> str:
@@ -469,9 +509,7 @@ def check_implementations(report: Report, pages: dict[str, str]) -> None:
                 continue
             enforced, stated = int(claim.group(1)), int(claim.group(2))
             enforced_total += enforced
-            listed = len([line for line in
-                          section(pages[slug.group(1)], "Governance").splitlines()
-                          if line.startswith("- ")])
+            listed = rule_count(pages[slug.group(1)])
             report.check(f"{slug.group(1)}: the rule total is the page's own",
                          stated == listed,
                          f"table says {stated}, the page lists {listed}")
@@ -488,6 +526,16 @@ def check_implementations(report: Report, pages: dict[str, str]) -> None:
                          int(headline.group(2)) == enforced_total,
                          f"headline says {headline.group(2)}, the table's "
                          f"rows sum to {enforced_total}")
+            # The denominator was parsed here and then dropped. 265 is the
+            # most-quoted figure in either repository - both READMEs, both
+            # CONTRIBUTING files, atlas.systems' docstring, the PyPI
+            # description - and nothing compared it with the pages it is a
+            # total of. It happened to be right.
+            designed_total = sum(rule_count(page) for page in pages.values())
+            report.check("the designed figure is the pages' own total",
+                         int(headline.group(1)) == designed_total,
+                         f"headline says {headline.group(1)}, the 40 pages "
+                         f"state {designed_total}")
 
 
 def check_attested(report: Report) -> None:
@@ -540,6 +588,159 @@ def check_links(report: Report) -> None:
     report.check("every relative link resolves", not broken, "; ".join(broken))
 
 
+def check_contributing(report: Report, pages: dict[str, str],
+                       rows: list[dict[str, str]]) -> None:
+    """CONTRIBUTING.md's figures, read back.
+
+    This repository already checks its README, its pages and its derived
+    arithmetic. The contribution path is the one document a newcomer reads
+    first and was, until now, the only prose here that nothing verified -
+    which is exactly where every other stale figure in this project has
+    turned up.
+    """
+    print("\nContributing")
+    if not CONTRIBUTING.exists():
+        report.fail("CONTRIBUTING.md exists", "missing")
+        return
+    text = CONTRIBUTING.read_text(encoding="utf-8")
+    # Matched against the text with its line wrapping flattened. The first
+    # run of this group failed on "named agents across 40 agent systems"
+    # because the sentence wraps between the third and fourth word, and a
+    # claim that moves when a paragraph is rewrapped is not a claim about
+    # anything.
+    flat = re.sub(r"\s+", " ", text)
+
+    agents = sum(int(row["agents"]) for row in rows)
+    rules = sum(rule_count(page) for page in pages.values())
+    implemented = [slug for slug, page in pages.items()
+                   if re.search(r"^## Implementation\s*$", page, re.M)]
+    unimplemented = [slug for slug in pages if slug not in implemented]
+
+    def claims(pattern: str, label: str, expected: int) -> None:
+        found = re.search(pattern, flat)
+        if found is None:
+            report.fail(label, f"no sentence matches {pattern!r} any more. "
+                               f"If the wording changed, change this check "
+                               f"with it: a pattern that matches nothing "
+                               f"passes without checking anything.")
+            return
+        report.check(label, int(found.group(1)) == expected,
+                     f"CONTRIBUTING says {found.group(1)}, the catalogue "
+                     f"has {expected}")
+
+    claims(r"holds (\d+) named agents", "agent total matches the CSV", agents)
+    claims(r"named agents across (\d+) agent systems",
+           "system total matches the CSV", len(rows))
+    claims(r"and (\d+) governance rules", "rule total matches the pages",
+           rules)
+    claims(r"Of the 40 catalogued systems, (\d+) run as governed code",
+           "running-system count matches the pages", len(implemented))
+    claims(r"of the (\d+) unimplemented systems",
+           "unimplemented count matches the pages", len(unimplemented))
+    toolless = [slug for slug, page in pages.items()
+                if not names_a_tool(page)]
+    claims(r"(\d+) of the 40 systems name no tools",
+           "the toolless count matches the pages", len(toolless))
+    claims(r"and (\d+) of those are unimplemented",
+           "the unimplemented toolless count matches the pages",
+           len([s for s in toolless if s not in implemented]))
+    # No ceiling figure is checked because none is claimed any more. One was:
+    # "roughly 236 of the 265", reached by treating a page with no tool list
+    # as impossible to implement. Two systems with no tool list are already
+    # running, so the premise was false and the figure came out of nothing
+    # the pages say. Deriving it from "systems naming no tools" instead gives
+    # 139, which the same two counter-examples refute. It is left unstated
+    # rather than replaced with a second unfounded number.
+    report.check("no unfounded ceiling figure has crept back in",
+                 not re.search(r"ceiling for this project is roughly \d+",
+                               flat),
+                 "a numeric ceiling is claimed again; it needs a derivation "
+                 "the pages support")
+
+    # The eight group names, in the order the script prints them.
+    # The header row is "| Group | What it holds |", so it is dropped by
+    # name rather than by position: a table that lost its header would
+    # otherwise silently shift every row up by one and still pass.
+    table = [name.strip() for name in
+             re.findall(r"^\| ([A-Z][^|]*?) \| ", text, re.M)
+             if name.strip() != "Group"]
+    report.check("the group table lists every group this script runs",
+                 tuple(table) == CHECK_GROUPS,
+                 f"CONTRIBUTING lists {table}, the script runs "
+                 f"{list(CHECK_GROUPS)}")
+
+    report.check("it states the one rule in the pages' own words",
+                 "nothing here was invented" in text.lower(),
+                 "the provenance footer is not quoted")
+    report.check("it says new systems are not accepted",
+                 "new systems are not accepted" in text.lower(),
+                 "the limit on outside contributions is not stated")
+    report.check("it points at the orchestrator",
+                 "atlas-orchestrator" in text,
+                 "the open end of the work is not named")
+
+    # The README's own Contributing section repeats the running count, so it
+    # is a second place that figure can go stale. It is checked here rather
+    # than left as prose, which is the whole discipline of this repository.
+    readme_flat = re.sub(r"\s+", " ", README.read_text(encoding="utf-8"))
+    pointer = re.search(r"\[CONTRIBUTING\.md\]\(CONTRIBUTING\.md\)",
+                        readme_flat)
+    report.check("the README points readers at CONTRIBUTING.md",
+                 pointer is not None,
+                 "nothing in the README links to it, so a reader of the "
+                 "README will not find it")
+    running = re.search(r"(\d+) of the 40 are done", readme_flat)
+    if report.check("the README's contributing section states the running "
+                    "count", running is not None,
+                    "no 'N of the 40 are done' sentence"):
+        report.check("that count is the pages' own",
+                     int(running.group(1)) == len(implemented),
+                     f"README says {running.group(1)}, "
+                     f"{len(implemented)} pages have an Implementation "
+                     f"section")
+
+
+def check_reported_total(report: Report) -> None:
+    """The check count both documents quote, against the real one.
+
+    README.md and CONTRIBUTING.md each print a number of checks, and the
+    README's had been 601 for long enough that the real figure was 623 -
+    the fifth stale figure found in this project's own prose, and the only
+    one in a line a reader is told to copy and run.
+
+    The count includes this check, which is why it runs last and why the
+    arithmetic says ``+ 1``. A number that counts itself looks like a trick
+    and is not: it is a fixed point, it is exact, and it fails the moment a
+    check is added or removed without the two documents following.
+    """
+    print("\nThe total this script reports")
+    # Exactly one check, so that "+ 1" is exact. The first draft of this
+    # made four and still said "+ 1", and so reported that the real total
+    # was 637 while printing 640 - a check about counting that could not
+    # count itself.
+    sources = {
+        "README.md": (README, r"verify_catalog\.py # (\d+) checks"),
+        "CONTRIBUTING.md": (CONTRIBUTING,
+                            r"runs (\d+) checks in eight groups"),
+    }
+    expected = report.checks + 1
+    problems = []
+    for name, (path, pattern) in sources.items():
+        if not path.exists():
+            continue
+        flat = re.sub(r"\s+", " ", path.read_text(encoding="utf-8"))
+        found = re.search(pattern, flat)
+        if found is None:
+            problems.append(f"{name} no longer quotes a check count "
+                            f"({pattern!r} matches nothing; if the wording "
+                            f"changed, change this pattern with it)")
+        elif int(found.group(1)) != expected:
+            problems.append(f"{name} says {found.group(1)}")
+    report.check("the check count both documents quote is this run's own",
+                 not problems,
+                 f"this run made {expected}; " + "; ".join(problems))
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--quiet", action="store_true",
@@ -563,6 +764,8 @@ def main() -> int:
     check_implementations(report, pages)
     check_attested(report)
     check_links(report)
+    check_contributing(report, pages, rows)
+    check_reported_total(report)
 
     print(f"\n{report.checks} checks, {len(report.failures)} failed")
     if report.failures:
