@@ -177,13 +177,13 @@ merged, and each merged page says so at the top rather than hiding the seam.
   precisely. All 66 are listed in [registry/SOURCES.md](registry/SOURCES.md) so the
   denominator is visible.
 
-## Six of these run
+## Seven of these run
 
 A catalogue of designs invites one question: did any of it work? Nothing here
 was ever executed - the conversations produced code that was never run, and
 this repository holds no implementation.
 
-Six systems have now been built, and all six run on
+Seven systems have now been built, and all seven run on
 [atlas-orchestrator](https://github.com/MuhammadAiez/atlas-orchestrator)
 offline, with no API key and no dependencies:
 
@@ -195,6 +195,7 @@ offline, with no API key and no dependencies:
 | [FDE Reflex Arc Infrastructure](agents/fde-reflex-arc-infrastructure.md#implementation) | 2026-09-22 | 5 | 5 | 6 of 8 rules |
 | [AURGUS Control Plane](agents/aurgus-control-plane.md#implementation) | 2026-11-06 | 8 | 8 | 10 of 12 rules |
 | [SPIM Agent Hub](agents/spim-agent-hub.md#implementation) | 2026-07-19 | 23 | 10 | 18 of 20 rules |
+| [Omni Agent Harness](agents/omni-agent-harness.md#implementation) | 2026-09-24 | 1 | 1 | 8 of 8 rules |
 
 Three of the "named here" and "agents running" counts differ, and each
 difference is one of the catalogue's conventions showing through rather than
@@ -250,7 +251,7 @@ constants with themselves, which would have passed with both of them wired
 to nobody.
 
 Across the whole catalogue that arithmetic is unflattering and deliberately
-visible: **265 governance rules designed, 47 enforced in code.** The library
+visible: **265 governance rules designed, 55 enforced in code.** The library
 reports those two numbers side by side.
 
 ## Method
