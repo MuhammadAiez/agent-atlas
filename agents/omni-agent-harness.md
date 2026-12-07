@@ -112,6 +112,20 @@ nobody was reading it, and code written against the sibling method broke on
 the real one. Found by writing a system that reads the audit trail back
 rather than only writing to it.
 
+It also found the limit of a single-platform test run. The shell runner was
+written against `/bin/sh` and the two bound probes used `sleep 5` and
+`python3`, all three of which exist on the machine the work was done on and
+none of which exist on Windows. Every Linux job passed and every Windows job
+raised `WinError 2` before reaching a single assertion. The runner now asks
+the platform for its shell - `/bin/sh` where there is one, `%COMSPEC%` and
+`/c` on Windows - and the two probes spawn the running interpreter directly,
+with no shell and so no per-platform quoting, through the same bounded spawn
+the shell path uses. The lesson is narrower than "test on more platforms":
+a mechanism that passes because of something true of one machine is
+indistinguishable, from that machine, from a mechanism that holds. Only a
+second platform tells them apart, and the eight-job matrix was the only
+thing in this stage that did.
+
 ## Sources
 
 | Conversation | Date |
