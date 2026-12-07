@@ -270,7 +270,7 @@ Every number on this page is derived, not typed, and a script checks that it
 still is:
 
 ```bash
-python scripts/verify_catalog.py          # 601 checks
+python scripts/verify_catalog.py          # 640 checks
 python scripts/verify_catalog.py --quiet  # failures only
 ```
 
@@ -309,6 +309,22 @@ conversation above the bar was still excluded on reading if it described no
 system; making the 66 fully reproducible would take a manifest of all 242 rows,
 which is not published here. Every other number on this page is recomputed from
 the data.
+
+## Contributing
+
+[CONTRIBUTING.md](CONTRIBUTING.md) says what this repository will and will
+not take, and why. The short version: new systems are not accepted, because
+nobody but the author holds the archive these pages are recovered from, so
+nobody else can add to it truthfully. Corrections to a page that misreports
+its source are the most useful thing you can send. The open end of the work
+is implementing a catalogued system as governed code in
+[atlas-orchestrator](https://github.com/MuhammadAiez/atlas-orchestrator) -
+7 of the 40 are done.
+
+It also records what the verifier here can and cannot establish. It cannot
+tell whether a page's prose came from the conversation it cites; that was
+tested with a fabricated page rather than assumed, and the limit is written
+down instead of glossed over.
 
 ## Provenance
 
