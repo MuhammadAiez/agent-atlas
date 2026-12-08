@@ -27,6 +27,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 AGENTS = ROOT / "agents"
+
+# Number words, because these documents write small counts out. A
+# sentence that says "three" and a table that says 3 are the same
+# claim, and the point of this script is that they are compared.
+WORDS = {word: value for value, word in enumerate(
+    ("zero one two three four five six seven eight nine ten eleven "
+     "twelve thirteen fourteen fifteen sixteen seventeen eighteen "
+     "nineteen twenty").split())}
 CATALOG = ROOT / "registry" / "CATALOG.csv"
 SOURCES = ROOT / "registry" / "SOURCES.md"
 README = ROOT / "README.md"
@@ -536,6 +544,55 @@ def check_implementations(report: Report, pages: dict[str, str]) -> None:
                          int(headline.group(1)) == designed_total,
                          f"headline says {headline.group(1)}, the 40 pages "
                          f"state {designed_total}")
+
+        check_unmet_claim(report, rows)
+
+
+def check_unmet_claim(report: Report, rows: list[list[str]]) -> None:
+    """How many systems declare an unmet rule, and how many rules that is.
+
+    Added after the Omni Agent Harness page was found saying "six of the
+    seven systems built so far declare at least one rule unmet". Six was
+    the count of unmet *rules*; the count of systems was three. Nothing
+    caught it because the two numbers are both small, both true of
+    something, and neither was derived from the table they sit near.
+
+    The table has both: a row reading "6 of 8 rules" is a system with two
+    unmet rules, and a row reading "8 of 8 rules" is a clean sweep. So
+    both halves of the sentence are recomputable, and a future edit that
+    swaps one for the other fails here.
+    """
+    shortfalls = []
+    for row in rows:
+        claim = re.match(r"(\d+) of (\d+) rules", row[4])
+        if claim is None:
+            continue
+        enforced, stated = int(claim.group(1)), int(claim.group(2))
+        if enforced < stated:
+            shortfalls.append(stated - enforced)
+
+    text = re.sub(r"\s+", " ", (AGENTS / "omni-agent-harness.md").read_text(
+        encoding="utf-8"))
+    sentence = re.search(
+        r"(\w+) of the (\w+) systems built so far declare at least one "
+        r"rule unmet, (\w+) rules between them", text)
+    if not report.check("the clean-sweep page says how many systems do not",
+                        sentence is not None,
+                        "the sentence naming the systems that declare an "
+                        "unmet rule is not in its expected form"):
+        return
+    report.check("that systems count is the table's own",
+                 WORDS.get(sentence.group(1).lower()) == len(shortfalls),
+                 f"the page says {sentence.group(1)}, "
+                 f"{len(shortfalls)} table row(s) fall short")
+    report.check("the systems-built count is the table's own",
+                 WORDS.get(sentence.group(2).lower()) == len(rows),
+                 f"the page says {sentence.group(2)}, the table has "
+                 f"{len(rows)} row(s)")
+    report.check("that rules count is the table's own",
+                 WORDS.get(sentence.group(3).lower()) == sum(shortfalls),
+                 f"the page says {sentence.group(3)}, the shortfalls sum "
+                 f"to {sum(shortfalls)}")
 
 
 def check_attested(report: Report) -> None:

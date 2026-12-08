@@ -45,6 +45,43 @@ Layered detection pipeline with a central orchestrator: client SDK collects envi
 - A policy engine maps the risk score to a defined action.
 - False positives are monitored, especially for VPN, privacy browsers, and assistive technology.
 
+## Implementation
+
+This system has a runnable implementation:
+[`atlas/systems/aegis.py`](https://github.com/MuhammadAiez/atlas-orchestrator/blob/main/atlas/systems/aegis.py)
+in atlas-orchestrator, reachable from an install as
+`atlas systems aegis --run`. It runs offline, with no API key and no
+dependencies.
+
+**All sixteen governance rules above are enforced by a mechanism, and five
+of them could not have failed.** A rule such as "only minimum necessary
+data is collected", "exact weights are kept private" or "false positives
+are monitored" is kept perfectly by a program that does nothing at all:
+there is no raw biometric in an empty file and no weight to disclose. A
+test that observes the absence passes against nothing, and mutation
+testing cannot help, because there is no mechanism to mutate.
+
+The implementation therefore builds those five as refusals rather than as
+absences. It offers itself a raw biometric template and is turned away; it
+asks its own risk engine for the weights and is refused; it submits a
+client signal the server never observed and watches it dropped rather than
+trusted; it presents a session from one of the three named cohorts and
+watches a denial become a step-up. Each of the five is proved by an
+attempt that fails, which is the only evidence that distinguishes a system
+that refuses from a system that does nothing.
+
+Two things the page describes are not implemented, and are recorded as
+such rather than counted: the trained detector models themselves - the
+behavioural biometrics, AI-generated-content and anti-bot scoring run as
+weighted signals over aggregates, not as models - and peer discovery,
+since the broker authenticates and fences the peers it is given and
+nothing finds them.
+
+The split of the sixteen rules into eight for the persistent agent and
+eight for the anti-abuse service is the implementation's reading of this
+page's "documented twice" note, not something the page asserts rule by
+rule.
+
 ## Sources
 
 | Conversation | Date |

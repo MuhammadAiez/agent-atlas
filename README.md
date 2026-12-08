@@ -177,13 +177,13 @@ merged, and each merged page says so at the top rather than hiding the seam.
   precisely. All 66 are listed in [registry/SOURCES.md](registry/SOURCES.md) so the
   denominator is visible.
 
-## Seven of these run
+## Eight of these run
 
 A catalogue of designs invites one question: did any of it work? Nothing here
 was ever executed - the conversations produced code that was never run, and
 this repository holds no implementation.
 
-Seven systems have now been built, and all seven run on
+Eight systems have now been built, and all eight run on
 [atlas-orchestrator](https://github.com/MuhammadAiez/atlas-orchestrator)
 offline, with no API key and no dependencies:
 
@@ -196,6 +196,7 @@ offline, with no API key and no dependencies:
 | [AURGUS Control Plane](agents/aurgus-control-plane.md#implementation) | 2026-11-06 | 8 | 8 | 10 of 12 rules |
 | [SPIM Agent Hub](agents/spim-agent-hub.md#implementation) | 2026-07-19 | 23 | 10 | 18 of 20 rules |
 | [Omni Agent Harness](agents/omni-agent-harness.md#implementation) | 2026-09-24 | 1 | 1 | 8 of 8 rules |
+| [AEGIS](agents/aegis.md#implementation) | 2026-09-29 | 6 | 6 | 16 of 16 rules |
 
 Three of the "named here" and "agents running" counts differ, and each
 difference is one of the catalogue's conventions showing through rather than
@@ -251,7 +252,7 @@ constants with themselves, which would have passed with both of them wired
 to nobody.
 
 Across the whole catalogue that arithmetic is unflattering and deliberately
-visible: **265 governance rules designed, 55 enforced in code.** The library
+visible: **265 governance rules designed, 71 enforced in code.** The library
 reports those two numbers side by side.
 
 ## Method
@@ -270,7 +271,7 @@ Every number on this page is derived, not typed, and a script checks that it
 still is:
 
 ```bash
-python scripts/verify_catalog.py          # 640 checks
+python scripts/verify_catalog.py          # 646 checks
 python scripts/verify_catalog.py --quiet  # failures only
 ```
 
@@ -319,7 +320,7 @@ nobody else can add to it truthfully. Corrections to a page that misreports
 its source are the most useful thing you can send. The open end of the work
 is implementing a catalogued system as governed code in
 [atlas-orchestrator](https://github.com/MuhammadAiez/atlas-orchestrator) -
-7 of the 40 are done.
+8 of the 40 are done.
 
 It also records what the verifier here can and cannot establish. It cannot
 tell whether a page's prose came from the conversation it cites; that was

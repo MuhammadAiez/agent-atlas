@@ -19,11 +19,11 @@ A gap in a source is written as "not specified", never filled in with
 something plausible. A system that described no control mechanisms says so
 under **Governance** rather than acquiring rules that sound right. This is
 the whole value of the catalogue: the figure "265 governance rules designed,
-55 enforced in code" means nothing if the 265 can grow by writing prose.
+71 enforced in code" means nothing if the 265 can grow by writing prose.
 
 ## What the verifier enforces, exactly
 
-`python scripts/verify_catalog.py` runs 640 checks in eight groups, and CI
+`python scripts/verify_catalog.py` runs 646 checks in eight groups, and CI
 runs it on every push and pull request. They are, in the order it prints:
 
 | Group | What it holds |
@@ -68,10 +68,10 @@ is the most valuable thing you can send. Say which page, which field, and
 what the source actually said. Corrections that remove an invented-looking
 detail are welcome even if they shrink a figure.
 
-**Implementations.** This is the open end. Of the 40 catalogued systems, 7
+**Implementations.** This is the open end. Of the 40 catalogued systems, 8
 run as governed code in
 [atlas-orchestrator](https://github.com/MuhammadAiez/atlas-orchestrator),
-which enforces 55 of the 265 designed rules. Picking up an eighth means
+which enforces 71 of the 265 designed rules. Picking up a ninth means
 writing code there, not prose here - start from its CONTRIBUTING.md, which
 has a scaffold generator and the rule that a governance claim may never be
 bigger than its mechanism.
@@ -79,13 +79,14 @@ bigger than its mechanism.
 Worth knowing before you choose, and all of it derived from the pages
 rather than estimated:
 
-- 3 of the 33 unimplemented systems state no governance rules at all.
+- 3 of the 32 unimplemented systems state no governance rules at all.
   Implementing one adds nothing to the coverage figure, because the figure
   counts rules.
-- 20 of the 40 systems name no tools anywhere in their agent table, and 18
-  of those are unimplemented. That is not a bar: two systems that name no
-  tools already run - the SPIM Agent Hub at 18 of 20 rules and the Urdu
-  learning platform at 4 of 4. It does mean the implementer chooses the
+- 20 of the 40 systems name no tools anywhere in their agent table, and 17
+  of those are unimplemented. That is not a bar: three systems that name no
+  tools already run - the SPIM Agent Hub at 18 of 20 rules, the Urdu
+  learning platform at 4 of 4, and AEGIS at 16 of 16. It does mean the
+  implementer chooses the
   tool surface, which the source did not state. What may not be invented is
   the governance: the rules are the claim, and they have to survive into
   code as the page words them.
