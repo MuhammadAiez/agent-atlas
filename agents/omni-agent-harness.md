@@ -39,8 +39,9 @@ in atlas-orchestrator, reachable from an install as
 and no dependencies.
 
 **All eight of the governance rules above are enforced by a mechanism, and
-that is the most suspicious result in the set.** Six of the seven systems
-built so far declare at least one rule unmet. This page sweeps because its
+that is the most suspicious result in the set.** Three of the eight
+systems built so far declare at least one rule unmet, six rules between
+them. This page sweeps because its
 rules describe the things `atlas` already does - a policy gate, a risk
 ceiling, path containment, capability switches, an audit trail, bounded
 retention - and the reason it does them is that this catalogue is where they
