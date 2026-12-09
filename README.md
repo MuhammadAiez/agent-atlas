@@ -255,6 +255,18 @@ Across the whole catalogue that arithmetic is unflattering and deliberately
 visible: **265 governance rules designed, 71 enforced in code.** The library
 reports those two numbers side by side.
 
+"Enforced in code" is now a checkable statement rather than a description.
+For five of the library's stages it was not: a rule counted as enforced once
+somebody wrote a sentence about the mechanism, and the firmest test anywhere
+was that the sentence ran past twenty characters. A deliberately fraudulent
+system — tools returning `refused: True` as a dictionary value, mechanisms
+citing functions that had never existed — raised the figure and broke only
+arithmetic and word-count tests, none of them about the governance being
+fictional. Each enforced rule now names the callables it rests on, and the
+library resolves every name against the package and asserts it was entered
+while that system ran. The figure did not move when the check changed, which
+is the point: it was true by luck and is now true by construction.
+
 ## Method
 
 1. **Score** all 242 conversations in the archive for agent vocabulary.
