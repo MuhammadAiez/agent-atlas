@@ -23,7 +23,7 @@ the whole value of the catalogue: the figure "265 governance rules designed,
 
 ## What the verifier enforces, exactly
 
-`python scripts/verify_catalog.py` runs 646 checks in eight groups, and CI
+`python scripts/verify_catalog.py` runs 651 checks in eleven groups, and CI
 runs it on every push and pull request. They are, in the order it prints:
 
 | Group | What it holds |
@@ -36,6 +36,9 @@ runs it on every push and pull request. They are, in the order it prints:
 | Implementations | Pages with an `## Implementation` section agree with what the orchestrator actually enforces |
 | Attested figures | The archive-size claims match what `SOURCES.md` can support |
 | Links | Every relative link resolves |
+| Contributing | This file's own claims: the table below, the provenance rule in the pages' words, the limit on outside contributions, and that it points at the orchestrator |
+| Prose | No sentence in this file or the README runs past 80 words, and the extractor that checks it actually found the prose |
+| The total this script reports | The check count and the group count both documents quote, and this table, against what the run actually did |
 
 ## What the verifier cannot enforce, and why that matters to you
 

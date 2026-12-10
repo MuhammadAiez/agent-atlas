@@ -283,7 +283,7 @@ Every number on this page is derived, not typed, and a script checks that it
 still is:
 
 ```bash
-python scripts/verify_catalog.py          # 646 checks
+python scripts/verify_catalog.py          # 651 checks
 python scripts/verify_catalog.py --quiet  # failures only
 ```
 

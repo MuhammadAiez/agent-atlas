@@ -40,13 +40,6 @@ SOURCES = ROOT / "registry" / "SOURCES.md"
 README = ROOT / "README.md"
 CONTRIBUTING = ROOT / "CONTRIBUTING.md"
 
-# The eight groups this script prints, in order. CONTRIBUTING.md tabulates
-# them for a contributor, so they are data here rather than only headings:
-# a group renamed or reordered without the document following is the same
-# drift this repository keeps finding in prose nobody reads back.
-CHECK_GROUPS = ("Pages", "Catalogue", "README", "Sources", "Derived figures",
-                "Implementations", "Attested figures", "Links")
-
 REQUIRED_SECTIONS = ["Agents", "Architecture", "Governance", "Sources"]
 MATURITIES = {"specified", "partial", "concept"}
 CONFIDENCES = {"high", "medium", "low"}
@@ -57,6 +50,20 @@ class Report:
         self.failures: list[str] = []
         self.checks = 0
         self.quiet = quiet
+        self.groups: list[str] = []
+
+    def group(self, name: str) -> None:
+        """Open a group, recording its name as well as printing it.
+
+        The names used to be bare prints and the documented list was a
+        constant, so the two could not disagree with reality - only with
+        each other. They did: a ninth group was added and the constant,
+        the table in CONTRIBUTING and the words "eight groups" all stayed
+        as they were, because the check compared the constant with the
+        table and neither with the script.
+        """
+        self.groups.append(name)
+        print(f"\n{name}")
 
     def ok(self, label: str, detail: str = "") -> None:
         self.checks += 1
@@ -171,7 +178,7 @@ def read_pages() -> dict[str, str]:
 # -- checks -----------------------------------------------------------------
 
 def check_pages(report: Report, pages: dict[str, str]) -> None:
-    print("\nPages")
+    report.group("Pages")
     for slug, text in pages.items():
         missing = [s for s in REQUIRED_SECTIONS if not re.search(rf"^## {s}\s*$", text, re.M)]
         report.check(f"{slug}: has every section", not missing,
@@ -203,7 +210,7 @@ def check_pages(report: Report, pages: dict[str, str]) -> None:
 
 def check_catalog(report: Report, pages: dict[str, str],
                   rows: list[dict[str, str]]) -> None:
-    print("\nCatalogue")
+    report.group("Catalogue")
     by_slug = {row["slug"]: row for row in rows}
 
     report.check("one CSV row per page", set(by_slug) == set(pages),
@@ -242,7 +249,7 @@ def check_catalog(report: Report, pages: dict[str, str],
 
 
 def check_readme(report: Report, rows: list[dict[str, str]]) -> None:
-    print("\nREADME")
+    report.group("README")
     text = README.read_text(encoding="utf-8")
     by_slug = {row["slug"]: row for row in rows}
 
@@ -309,7 +316,7 @@ def check_readme(report: Report, rows: list[dict[str, str]]) -> None:
 
 
 def check_sources(report: Report, pages: dict[str, str]) -> None:
-    print("\nSources")
+    report.group("Sources")
     text = SOURCES.read_text(encoding="utf-8")
     rows = [r for r in table_rows(text) if len(r) >= 2]
     # (date, normalised title) pairs, so a citation is matched on both.
@@ -381,7 +388,7 @@ def check_derived_figures(report: Report, pages: dict[str, str],
     count is the number of pages citing more than one conversation. Only the
     size of the whole archive is outside the data - see ``check_attested``.
     """
-    print("\nDerived figures")
+    report.group("Derived figures")
     readme = README.read_text(encoding="utf-8")
     sources_rows = [r for r in table_rows(SOURCES.read_text(encoding="utf-8"))
                     if len(r) >= 2]
@@ -474,7 +481,7 @@ def check_implementations(report: Report, pages: dict[str, str]) -> None:
     gains an "## Implementation" section when its system is built, so that
     is the fact everything else is checked against.
     """
-    print("\nImplementations")
+    report.group("Implementations")
     readme = README.read_text(encoding="utf-8")
     built = sorted(slug for slug, page in pages.items()
                    if section(page, "Implementation"))
@@ -602,7 +609,7 @@ def check_attested(report: Report) -> None:
     cannot be recomputed here. What can be checked is that it is stated, and
     that it is consistent with the counts that are checkable.
     """
-    print("\nAttested figures")
+    report.group("Attested figures")
     readme = README.read_text(encoding="utf-8")
     sources_rows = [r for r in table_rows(SOURCES.read_text(encoding="utf-8"))
                     if len(r) >= 2]
@@ -632,7 +639,7 @@ def check_attested(report: Report) -> None:
 
 
 def check_links(report: Report) -> None:
-    print("\nLinks")
+    report.group("Links")
     broken = []
     for path in sorted(ROOT.rglob("*.md")):
         if ".git" in path.parts:
@@ -655,7 +662,7 @@ def check_contributing(report: Report, pages: dict[str, str],
     which is exactly where every other stale figure in this project has
     turned up.
     """
-    print("\nContributing")
+    report.group("Contributing")
     if not CONTRIBUTING.exists():
         report.fail("CONTRIBUTING.md exists", "missing")
         return
@@ -714,18 +721,6 @@ def check_contributing(report: Report, pages: dict[str, str],
                  "a numeric ceiling is claimed again; it needs a derivation "
                  "the pages support")
 
-    # The eight group names, in the order the script prints them.
-    # The header row is "| Group | What it holds |", so it is dropped by
-    # name rather than by position: a table that lost its header would
-    # otherwise silently shift every row up by one and still pass.
-    table = [name.strip() for name in
-             re.findall(r"^\| ([A-Z][^|]*?) \| ", text, re.M)
-             if name.strip() != "Group"]
-    report.check("the group table lists every group this script runs",
-                 tuple(table) == CHECK_GROUPS,
-                 f"CONTRIBUTING lists {table}, the script runs "
-                 f"{list(CHECK_GROUPS)}")
-
     report.check("it states the one rule in the pages' own words",
                  "nothing here was invented" in text.lower(),
                  "the provenance footer is not quoted")
@@ -757,6 +752,51 @@ def check_contributing(report: Report, pages: dict[str, str],
                      f"section")
 
 
+def check_prose_is_readable(report: Report) -> None:
+    """Whether anybody can read the documents, not only whether they are true.
+
+    Every other group here asks whether the prose is correct. None asked
+    whether it could be read, and the orchestrator's README grew a single
+    sentence of 694 words - 57 commas, no full stop - because each stage
+    appended its clause where the last one had put theirs. Every one of
+    the 58 things it stated was true, which is the point: the honesty
+    machinery was working and the paragraph was still what a reader met
+    and left.
+
+    The bound is measured. Across both repositories' README and
+    CONTRIBUTING there were 366 prose sentences; exactly one passed 80
+    words and the longest written deliberately was 74. When this fails,
+    break the sentence up rather than raising the bound.
+    """
+    report.group("Prose")
+    longest_sentence = 80
+    for name in ("README.md", "CONTRIBUTING.md"):
+        path = ROOT / name
+        if not path.exists():
+            continue
+        text = re.sub(r"```.*?```", "", path.read_text(encoding="utf-8"),
+                      flags=re.S)
+        found: list[str] = []
+        for paragraph in text.split("\n\n"):
+            one_line = " ".join(paragraph.split())
+            if not one_line or one_line.startswith(
+                    ("#", "|", "[!", "-", "*", ">", "1.")):
+                continue
+            found.extend(part for part in
+                         re.split(r"(?<=[.!?])\s+(?=[A-Z`\"'(])", one_line)
+                         if part.strip())
+        # A bound that holds because nothing was found holds vacuously.
+        report.check(f"{name}: its prose was actually located",
+                     len(found) > 20,
+                     f"only {len(found)} sentences found; the extractor is "
+                     f"broken, so the length check below means nothing")
+        over = [(len(s.split()), s) for s in found
+                if len(s.split()) > longest_sentence]
+        report.check(f"{name}: no sentence runs past {longest_sentence} words",
+                     not over,
+                     "; ".join(f"{n} words: {s[:60]}..." for n, s in over))
+
+
 def check_reported_total(report: Report) -> None:
     """The check count both documents quote, against the real one.
 
@@ -770,7 +810,34 @@ def check_reported_total(report: Report) -> None:
     and is not: it is a fixed point, it is exact, and it fails the moment a
     check is added or removed without the two documents following.
     """
-    print("\nThe total this script reports")
+    report.group("The total this script reports")
+
+    # The group table, against the groups this run printed rather than
+    # against a constant. This is checked here because it is the last
+    # group to open, so report.groups is complete only now.
+    #
+    # The header row is "| Group | What it holds |", so it is dropped by
+    # name rather than by position: a table that lost its header would
+    # otherwise silently shift every row up by one and still pass.
+    contributing = CONTRIBUTING.read_text(encoding="utf-8")
+    table = [name.strip() for name in
+             re.findall(r"^\| ([A-Z][^|]*?) \| ", contributing, re.M)
+             if name.strip() != "Group"]
+    report.check("the group table lists every group this run printed",
+                 table == report.groups,
+                 f"CONTRIBUTING lists {table}; this run printed "
+                 f"{report.groups}")
+
+    # And the count written out in words, which lived inside the regex
+    # below and so was never read back at all.
+    flat_contributing = re.sub(r"\s+", " ", contributing)
+    stated = re.search(r"runs \d+ checks in (\w+) groups", flat_contributing)
+    report.check("the number of groups it claims is the real one",
+                 stated is not None
+                 and WORDS.get(stated.group(1).lower()) == len(report.groups),
+                 f"CONTRIBUTING says {stated.group(1) if stated else 'nothing'}"
+                 f"; this run printed {len(report.groups)} groups")
+
     # Exactly one check, so that "+ 1" is exact. The first draft of this
     # made four and still said "+ 1", and so reported that the real total
     # was 637 while printing 640 - a check about counting that could not
@@ -778,7 +845,7 @@ def check_reported_total(report: Report) -> None:
     sources = {
         "README.md": (README, r"verify_catalog\.py # (\d+) checks"),
         "CONTRIBUTING.md": (CONTRIBUTING,
-                            r"runs (\d+) checks in eight groups"),
+                            r"runs (\d+) checks in \w+ groups"),
     }
     expected = report.checks + 1
     problems = []
@@ -822,6 +889,7 @@ def main() -> int:
     check_attested(report)
     check_links(report)
     check_contributing(report, pages, rows)
+    check_prose_is_readable(report)
     check_reported_total(report)
 
     print(f"\n{report.checks} checks, {len(report.failures)} failed")
