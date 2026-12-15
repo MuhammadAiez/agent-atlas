@@ -39,6 +39,39 @@ Layered L0-L7 architecture (substrate, kernels, inference runtime, learning, mem
 - Compliance scope covers KYC/AML, sanctions screening, PCI DSS, SOC 2, ISO 27001, GDPR, and local regulators.
 - Accounting and data integrity rely on an event store, ACID transactions, migrations, and an audit trail.
 
+## Implementation
+
+This system has a runnable implementation:
+[`atlas/systems/financial_system_stack_agi.py`](https://github.com/MuhammadAiez/atlas-orchestrator/blob/main/atlas/systems/financial_system_stack_agi.py)
+in atlas-orchestrator, reachable from an install as
+`atlas systems financial-system-stack-agi --run`. It runs offline, with no
+API key and no dependencies.
+
+**Nine of the thirteen governance rules above are enforced by a mechanism,
+and four are declared unmet.** The four are G1's formal proofs, WebAssembly
+sandboxing, the security bundle (mTLS, OAuth2, RBAC, KMS, encryption,
+rotation) and the compliance scope. They need a proof assistant, a
+WebAssembly runtime, a cipher suite and an auditor. No zero-dependency
+program can supply any of those, and none is counted.
+
+The run checks the Safety invariant on every successor state before an
+action runs. That enforces rule 2's three conditions, and it is still not
+G1: a runtime check sees the states one run reaches, and a proof covers all
+of them. The Rust policy engine's behaviour is kept and its language is
+not. The gate is Python, and it still raises `PermissionDenied` before a
+refused answer reaches the caller.
+
+Two rules needed a definition the page does not give, and the
+implementation states its own. The "reasoning" guardrail means every step of
+a rationale must cite a premise the system holds, or an earlier step. A
+rule conflict means an explicit allow overlapping a restriction. Two
+overlapping restrictions are not a conflict, because deny-wins precedence
+settles them and the verdict cites both.
+
+This was the top candidate by rule count, and four of its thirteen rules
+cannot be kept by code at all. Ranking by rule count overstates what a
+system offers when its rules are organisational or need a foreign runtime.
+
 ## Sources
 
 | Conversation | Date |
