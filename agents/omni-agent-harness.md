@@ -39,7 +39,7 @@ in atlas-orchestrator, reachable from an install as
 and no dependencies.
 
 **All eight of the governance rules above are enforced by a mechanism, and
-that is the most suspicious result in the set.** Four of the nine
+that is the most suspicious result in the set.** Four of the ten
 systems built so far declare at least one rule unmet, ten rules between
 them. This page sweeps because its
 rules describe the things `atlas` already does - a policy gate, a risk
