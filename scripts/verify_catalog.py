@@ -473,6 +473,29 @@ def check_derived_figures(report: Report, pages: dict[str, str],
                          "no italic 'Documented ...' line above the first section")
 
 
+
+def number_words(top: int = 40) -> dict[int, str]:
+    """1 to ``top`` as capitalised English words: 21 is "Twenty-one".
+
+    The README's heading spells its count. This table once stopped at
+    "Ten", so the eleventh adoption would have failed here for want of a
+    word rather than for a wrong one. It now reaches every count the
+    catalogue can hold.
+    """
+    ones = ("One Two Three Four Five Six Seven Eight Nine Ten Eleven Twelve "
+            "Thirteen Fourteen Fifteen Sixteen Seventeen Eighteen "
+            "Nineteen").split()
+    tens = {20: "Twenty", 30: "Thirty", 40: "Forty"}
+    words = {}
+    for n in range(1, top + 1):
+        if n < 20:
+            words[n] = ones[n - 1]
+        elif n % 10 == 0:
+            words[n] = tens[n]
+        else:
+            words[n] = f"{tens[n - n % 10]}-{ones[n % 10 - 1].lower()}"
+    return words
+
 def check_implementations(report: Report, pages: dict[str, str]) -> None:
     """The README's account of which systems run, against the pages.
 
@@ -486,9 +509,8 @@ def check_implementations(report: Report, pages: dict[str, str]) -> None:
     built = sorted(slug for slug, page in pages.items()
                    if section(page, "Implementation"))
 
-    words = {4: "Four", 5: "Five", 6: "Six", 7: "Seven", 8: "Eight",
-             9: "Nine", 10: "Ten"}
-    heading = re.search(r"^## (\w+) of these run", readme, re.M)
+    words = number_words()
+    heading = re.search(r"^## ([\w-]+) of these run", readme, re.M)
     if report.check("README has a heading for the systems that run",
                     heading is not None, "heading not found"):
         report.check("the heading's count is the number of built pages",
