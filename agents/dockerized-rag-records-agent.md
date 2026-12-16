@@ -28,6 +28,36 @@ Agentic RAG with LLM-as-function-caller: llama_index FunctionAgent + FunctionToo
 - SQL syntax validation and result sanity checks are added inside the query_database tool to catch hallucinated SQL.
 - Deterministic code-layer routing of tool invocation, judging intent at the code layer and forcing the matching tool instead of relying on the LLM to decide.
 
+## Implementation
+
+This system has a runnable implementation:
+[`atlas/systems/dockerized_rag_records_agent.py`](https://github.com/MuhammadAiez/atlas-orchestrator/blob/main/atlas/systems/dockerized_rag_records_agent.py)
+in atlas-orchestrator, reachable from an install as
+`atlas systems dockerized-rag-records-agent --run`. It runs offline, with
+no API key and no dependencies.
+
+**All five governance rules above are enforced by a mechanism.** The run
+prints three years of procurement records as PDF tables, with the mess
+public PDFs carry, reads them back and loads 1,260 records into SQLite.
+Every loaded record is compared with the record its PDF printed, and none
+differs.
+
+Camelot and pandas are replaced by a standard-library PDF reader that places
+each piece of text by its position, and a cleaning step. llama_index and
+Flask are replaced by an agent that speaks the OpenAI tools protocol and a
+plain HTTP server keeping the `/query` endpoint. Docker is not built. None
+of these is the page's stack, and each is stated as a substitution.
+
+The LLM is a scripted stand-in on localhost, and several of its answers
+are wrong on purpose. It invents a column, misspells a department, proposes
+a DELETE, ignores the forced tool, and, left to choose, answers a records
+question with a figure it made up. Each rule is shown catching the mistake
+it exists for.
+
+The page leaves "result sanity checks" undefined, so the implementation
+defines them. They flag an empty result, a compared value no record holds
+(naming the closest stored value), and a column empty in every returned row.
+
 ## Sources
 
 | Conversation | Date |
