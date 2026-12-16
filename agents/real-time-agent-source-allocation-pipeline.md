@@ -34,6 +34,38 @@ CI/CD pipeline (GitLab CI stages test/build/deploy/realtime-sync) onto Kubernete
 - The CI test stage runs unit tests plus lint and security checks on agent code before build.
 - The deploy stage waits on kubectl rollout status for the agents deployment, gating a completed pipeline on a healthy rollout.
 
+## Implementation
+
+This system has a runnable implementation:
+[`atlas/systems/real_time_agent_source_allocation_pipeline.py`](https://github.com/MuhammadAiez/atlas-orchestrator/blob/main/atlas/systems/real_time_agent_source_allocation_pipeline.py)
+in atlas-orchestrator, reachable from an install as
+`atlas systems real-time-agent-source-allocation-pipeline --run`. It runs
+offline, with no API key and no dependencies.
+
+**All eight governance rules above are enforced by a mechanism.** The
+controller and the sources are real HTTP servers on localhost, and every
+agent reaches them over a socket. Twelve agents ask for one 100 requests
+per second source at once, and exactly three 30 requests per second leases
+are granted.
+
+Git is replaced by a content-addressed commit history that verifies by
+recomputing its hashes. The Source manifests are JSON, which is a subset of
+YAML. Pods are threads that load the agent class from the built image.
+None of these is the page's stack, and each is stated as a substitution.
+
+The page gives capacity only by example, so the implementation defines it.
+A lease reserves the requests per second its agent declares. After an
+operator lowers a source's capacity, no new lease is issued there and no
+renewal that keeps the source over capacity is allowed.
+
+Rule 5, that agents hardcode nothing, is kept perfectly by code that does
+nothing. So the run commits agent code with a hardcoded endpoint and with an
+embedded credential, and both are refused before build.
+
+The `not owner` check trusts the agent name a caller sends, as the page's
+controller does. It stops an honest agent renewing another's lease. It does
+not stop one that lies about its name, and that is recorded as not built.
+
 ## Sources
 
 | Conversation | Date |
