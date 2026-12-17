@@ -33,7 +33,7 @@ Every page is transcribed from the source material:
 | A specific system | the index below |
 | Every conversation this was built from | [registry/SOURCES.md](registry/SOURCES.md) |
 | Machine-readable data | [registry/CATALOG.csv](registry/CATALOG.csv) |
-| The systems that actually run | [Hub of Agents](agents/hub-of-agents-data-integrity-layer.md#implementation), [FDE Reflex Arc](agents/fde-reflex-arc-infrastructure.md#implementation), [Urdu Language Algorithms](agents/urdu-language-algorithms-multi-agent-platform.md#implementation), [Urdu Learning](agents/urdu-learning-multi-agent-platform.md#implementation), [AURGUS Control Plane](agents/aurgus-control-plane.md#implementation), [SPIM Agent Hub](agents/spim-agent-hub.md#implementation), [Omni Agent Harness](agents/omni-agent-harness.md#implementation), [AEGIS](agents/aegis.md#implementation), [Financial System Stack AGI](agents/financial-system-stack-agi.md#implementation), [Real-Time Agent Source Allocation Pipeline](agents/real-time-agent-source-allocation-pipeline.md#implementation), [Dockerized RAG Records Agent](agents/dockerized-rag-records-agent.md#implementation) |
+| The systems that actually run | [Hub of Agents](agents/hub-of-agents-data-integrity-layer.md#implementation), [FDE Reflex Arc](agents/fde-reflex-arc-infrastructure.md#implementation), [Urdu Language Algorithms](agents/urdu-language-algorithms-multi-agent-platform.md#implementation), [Urdu Learning](agents/urdu-learning-multi-agent-platform.md#implementation), [AURGUS Control Plane](agents/aurgus-control-plane.md#implementation), [SPIM Agent Hub](agents/spim-agent-hub.md#implementation), [Omni Agent Harness](agents/omni-agent-harness.md#implementation), [AEGIS](agents/aegis.md#implementation), [Financial System Stack AGI](agents/financial-system-stack-agi.md#implementation), [Real-Time Agent Source Allocation Pipeline](agents/real-time-agent-source-allocation-pipeline.md#implementation), [Dockerized RAG Records Agent](agents/dockerized-rag-records-agent.md#implementation), [Sovereign Agent](agents/sovereign-agent.md#implementation) |
 
 ## The systems
 
@@ -177,13 +177,13 @@ merged, and each merged page says so at the top rather than hiding the seam.
   precisely. All 66 are listed in [registry/SOURCES.md](registry/SOURCES.md) so the
   denominator is visible.
 
-## Eleven of these run
+## Twelve of these run
 
 A catalogue of designs invites one question: did any of it work? Nothing here
 was ever executed - the conversations produced code that was never run, and
 this repository holds no implementation.
 
-Eleven systems have now been built, and all eleven run on
+Twelve systems have now been built, and all twelve run on
 [atlas-orchestrator](https://github.com/MuhammadAiez/atlas-orchestrator)
 offline, with no API key and no dependencies:
 
@@ -200,6 +200,7 @@ offline, with no API key and no dependencies:
 | [Financial System Stack AGI](agents/financial-system-stack-agi.md#implementation) | 2026-09-15 | 5 | 5 | 9 of 13 rules |
 | [Real-Time Agent Source Allocation Pipeline](agents/real-time-agent-source-allocation-pipeline.md#implementation) | 2026-06-09 | 5 | 5 | 8 of 8 rules |
 | [Dockerized RAG Records Agent](agents/dockerized-rag-records-agent.md#implementation) | 2026-09-22 | 2 | 2 | 5 of 5 rules |
+| [Sovereign Agent](agents/sovereign-agent.md#implementation) | 2026-10-03 | 1 | 1 | 7 of 7 rules |
 
 Three of the "named here" and "agents running" counts differ, and each
 difference is one of the catalogue's conventions showing through rather than
@@ -255,7 +256,7 @@ constants with themselves, which would have passed with both of them wired
 to nobody.
 
 Across the whole catalogue that arithmetic is unflattering and deliberately
-visible: **265 governance rules designed, 93 enforced in code.** The library
+visible: **265 governance rules designed, 100 enforced in code.** The library
 reports those two numbers side by side.
 
 "Enforced in code" is now a checkable statement rather than a description.
@@ -286,7 +287,7 @@ Every number on this page is derived, not typed, and a script checks that it
 still is:
 
 ```bash
-python scripts/verify_catalog.py          # 657 checks
+python scripts/verify_catalog.py          # 659 checks
 python scripts/verify_catalog.py --quiet  # failures only
 ```
 
@@ -335,7 +336,7 @@ nobody else can add to it truthfully. Corrections to a page that misreports
 its source are the most useful thing you can send. The open end of the work
 is implementing a catalogued system as governed code in
 [atlas-orchestrator](https://github.com/MuhammadAiez/atlas-orchestrator) -
-11 of the 40 are done.
+12 of the 40 are done.
 
 It also records what the verifier here can and cannot establish. It cannot
 tell whether a page's prose came from the conversation it cites; that was

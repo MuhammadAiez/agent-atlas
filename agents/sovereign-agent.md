@@ -29,6 +29,38 @@ Rust crate 'sovereign_agent' (Cargo edition 2021, lib + 'sovereign' binary, zero
 - A deterministic, seedable LCG makes runs reproducible for audit.
 - Deployment guidance targets wasm32-unknown-unknown/WebAssembly for sandboxed execution.
 
+## Implementation
+
+This system has a runnable implementation:
+[`atlas/systems/sovereign_agent.py`](https://github.com/MuhammadAiez/atlas-orchestrator/blob/main/atlas/systems/sovereign_agent.py)
+in atlas-orchestrator, reachable from an install as
+`atlas systems sovereign-agent --run`. It runs offline, with no API key and
+no dependencies.
+
+**All seven governance rules above are enforced by a mechanism.** Over 48
+ticks the agent polls three synthetic sources, keeps the most salient events,
+consolidates them into its belief graph, and chooses every action through its
+softmax policy. Deploy is denied until the deploy grant arrives, and then
+runs. The run replays its journal from the recorded seed to the same digest.
+
+The models train from scratch with their gradients checked against finite
+differences: a graph network, an Elman RNN and a spiking reservoir. Deploy
+compiles the trained graph network to a real WebAssembly module with no
+imports. A sandbox computes the same logits as the Python model, bit for bit,
+and Node.js's WebAssembly engine agrees in the tests.
+
+Python replaces Rust, so the compiler's guarantees become an audit. Before
+the agent starts, every module it imports is read and checked for raw memory
+access, code built from text and third-party imports. Every skill and plugin
+is checked the same way before it registers. Agent code may not draw chance
+from anywhere but the seeded LCG. The run offers five hostile plugins, and
+each is refused for its reason before any of its code runs.
+
+The CNN and FNN manuals, the LSTM and GRU extensions, SafeTensors, ONNX,
+Burn, Candle and real-time re-engineering of the agent's own source are not
+built. Refactor tunes the policy, and plugins are the only way new code
+reaches the agent.
+
 ## Sources
 
 | Conversation | Date |
