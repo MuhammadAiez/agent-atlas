@@ -10,6 +10,12 @@ architecture, and the control mechanisms it actually specified.
 
 ---
 
+## Demo
+
+![agent-atlas demo: a terminal walkthrough of a real run](demo/demo.gif)
+
+Video version: [demo/demo.mp4](demo/demo.mp4)
+
 ## What this is
 
 Between 2025 and 2026 I designed agent systems in conversation with DeepSeek -
