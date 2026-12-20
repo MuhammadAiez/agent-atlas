@@ -33,6 +33,44 @@ Node/Edge activity-graph orchestration with a WASM-sandboxed agent runtime; Type
 - Scheduling policy selects the lowest-carbon region per session via the electricityMap API.
 - A Certified Agent collective mark program gates developer co-branding under the 'Nexus Play Certified: <AgentName>' sub-mark.
 
+## Implementation
+
+This system has a runnable implementation:
+[`atlas/systems/nexus_play_entertainment_graph.py`](https://github.com/MuhammadAiez/atlas-orchestrator/blob/main/atlas/systems/nexus_play_entertainment_graph.py)
+in atlas-orchestrator, reachable from an install as
+`atlas systems nexus-play-entertainment-graph --run`. It runs offline, with
+no API key and no dependencies.
+
+**All eight governance rules above are enforced by a mechanism.** Players
+are clients over loopback HTTP. They authenticate with HS256 JWTs and are
+rate limited at the edge. They walk a graph of puzzles, mini-games and a
+room by reporting signed results, and the orchestrator checks each result
+before the graph moves. A forged result, a replayed nonce or a result for
+another node leaves the session where it was.
+
+Developers' agents are real WebAssembly modules, written byte by byte and
+run in the standard-library sandbox `atlas.wasm`. Node.js's engine runs the
+same modules in the tests. An agent is offered only the host functions of
+the scopes it declares, and is refused if it imports anything else, WASI
+included, or declares a scope it never uses. It runs only inside one room
+event, on that event's fuel. An agent that never returns is stopped at its
+fuel, and the room carries on. When the third puzzle is solved, the
+certified `hint_bot` opens the locked vault through its reward edge.
+
+Every activity goes into a hash-chained event log that stands in for
+ClickHouse, and the nightly job retrains from that log alone. It refuses a
+tampered log. A purchase counts only if the log holds the agent's offer, and
+it is split 70/30 to the cent in a double-entry ledger. Each session goes to
+the region with the cleanest grid, read from a loopback server that speaks
+electricityMap's API. Only certified agents may use the "Nexus Play
+Certified: <AgentName>" mark, each only as its own, and only while it runs
+the module that was certified.
+
+HMAC stands in for public-key signatures, which the standard library lacks.
+The clients, the WebRTC mesh, the infrastructure, leverage tokens, on-chain
+settlement and the trademark filing are not built, and nothing calls the
+real electricityMap API.
+
 ## Sources
 
 | Conversation | Date |
