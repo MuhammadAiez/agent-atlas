@@ -29,6 +29,39 @@ OpenAI function/tool-calling agent loop with skill functions registered as tools
 - The OpenAI API key is loaded from the environment/.env rather than embedded in code, and setup sets OPENAI_API_KEY as an env var.
 - MCP tools are declared with explicit JSON input schemas via FastMCP, so the client only sees and calls advertised tool definitions.
 
+## Implementation
+
+This system has a runnable implementation:
+[`atlas/systems/scalable_economy_ai_agent.py`](https://github.com/MuhammadAiez/atlas-orchestrator/blob/main/atlas/systems/scalable_economy_ai_agent.py)
+in atlas-orchestrator, reachable from an install as
+`atlas systems scalable-economy-ai-agent --run`. It runs offline, with no API
+key and no dependencies.
+
+**All four governance rules above are enforced by a mechanism.** Two of them
+are written as instructions to a model, and a model can ignore an
+instruction. So the prompt still states each rule, and code holds the reply to
+it. The run uses a stand-in model that is wrong on purpose.
+
+Code the model writes is read before it runs. It is refused if it imports
+anything but pandas and numpy, prints, reads a file or never sets `answer`.
+The rest runs in a confined process with a time limit, and the model is told
+what was wrong. A rewrite is returned only if it holds the same numbers and
+dates as the source, by value: "$1.25 million" is `$1,250,000`, and a rounded
+figure, a moved date or an invented "3x quicker" is refused. What is said
+about a figure is not checked, so "rose 4%" and "fell 4%" count as the same.
+
+The API key comes from the environment or a private `.env` file. The server
+does not start without one, or if its own source holds a credential. The
+skills are MCP tools with schemas written from the functions' types. The
+client sends no call the server did not advertise, and the server refuses one
+from a client that does.
+
+The same command serves the two skills over any CSV file, to any MCP client.
+MCP, pandas, numpy and python-dotenv are replaced by small standard-library
+versions, checked against the originals. OpenAI's own service has not been
+called. The other automations the page mentions without naming, and the SaaS
+product, are not built.
+
 ## Sources
 
 | Conversation | Date |
