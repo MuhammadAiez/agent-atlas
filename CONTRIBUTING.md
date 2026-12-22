@@ -23,7 +23,7 @@ the whole value of the catalogue: the figure "265 governance rules designed,
 
 ## What the verifier enforces, exactly
 
-`python scripts/verify_catalog.py` runs 661 checks in eleven groups, and CI
+`python scripts/verify_catalog.py` runs 663 checks in eleven groups, and CI
 runs it on every push and pull request. They are, in the order it prints:
 
 | Group | What it holds |
@@ -71,10 +71,10 @@ is the most valuable thing you can send. Say which page, which field, and
 what the source actually said. Corrections that remove an invented-looking
 detail are welcome even if they shrink a figure.
 
-**Implementations.** This is the open end. Of the 40 catalogued systems, 13
+**Implementations.** This is the open end. Of the 40 catalogued systems, 14
 run as governed code in
 [atlas-orchestrator](https://github.com/MuhammadAiez/atlas-orchestrator),
-which enforces 108 of the 265 designed rules. Picking up a fourteenth means
+which enforces 114 of the 265 designed rules. Picking up a fifteenth means
 writing code there, not prose here - start from its CONTRIBUTING.md, which
 has a scaffold generator and the rule that a governance claim may never be
 bigger than its mechanism.
@@ -82,7 +82,7 @@ bigger than its mechanism.
 Worth knowing before you choose, and all of it derived from the pages
 rather than estimated:
 
-- 3 of the 27 unimplemented systems state no governance rules at all.
+- 3 of the 26 unimplemented systems state no governance rules at all.
   Implementing one adds nothing to the coverage figure, because the figure
   counts rules.
 - 20 of the 40 systems name no tools anywhere in their agent table, and 17

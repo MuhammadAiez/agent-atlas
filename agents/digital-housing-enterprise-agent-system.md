@@ -47,6 +47,42 @@ Hybrid centralised/decentralised hierarchical multi-agent architecture: L0 centr
 - VerifierAgent re-scans after AnsibleAgent applies a patch to close the remediation loop.
 - Each agent runs as an isolated containerised microservice (Docker) with a lightweight control plane.
 
+## Implementation
+
+This system has a runnable implementation:
+[`atlas/systems/digital_housing_enterprise_agent_system.py`](https://github.com/MuhammadAiez/atlas-orchestrator/blob/main/atlas/systems/digital_housing_enterprise_agent_system.py)
+in atlas-orchestrator, reachable from an install as
+`atlas systems digital-housing-enterprise-agent-system --run`. It runs
+offline, with no API key and no dependencies.
+
+**All six governance rules above are enforced by a mechanism.** The 20 agents
+in the table run as 27 separate processes, with three replicas of the
+designer, two of the stress analyser and a side-car for each domain. From one
+brief they lay out six houses, model each one as glTF, check the models and
+their steel frames, draw the society, match buyers to homes and take
+deposits. The run leaves a picture and a 3D model behind.
+
+Each process starts from an image whose digest is checked, with an empty
+environment. Before any agent code runs, an audit hook refuses it files
+outside its workspace, connections outside its network, child processes and
+native code. The agents talk over a bus that speaks the NATS client protocol,
+where each may use only the subjects of its own supervisor.
+
+The orchestrator signs an approval for each patch and each release, good once
+and for that change alone. It refuses a patch that would cut the payment
+service off from its database, and steel that the wind would overload. One
+approved patch turns out to change nothing, because an older rule comes
+first. VerifierAgent's re-scan finds the port still open and sends the gap
+round again. One designer hangs and one analyser dies, and the side-cars give
+their tasks to replicas. The Redis nodes are wiped with work in flight, and
+the permanent log restores them.
+
+A confined process stands in for a Docker container, and shares the host's
+kernel. SQLite stands in for PostgreSQL, and small servers speaking the real
+protocols for NATS, Redis and MinIO. Kubernetes, Docker, gRPC and the web
+frontend are not built. Nor are the Content and Operations supervisors, which
+the table does not name, or the other 39 of the 59 agents the source counts.
+
 ## Sources
 
 | Conversation | Date |
