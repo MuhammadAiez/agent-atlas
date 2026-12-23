@@ -32,6 +32,38 @@ Skill-library pattern: 150 numbered skill.md markdown blocks sharing one uniform
 - Execution agents are validated against an acceptance threshold of implementation shortfall below VWAP on backtest.
 - Production skills add Prometheus/Grafana latency, throughput and PnL alerting plus OpenTelemetry tracing and correlated log aggregation for runtime oversight.
 
+## Implementation
+
+This system has a runnable implementation:
+[`atlas/systems/c_finance_ai_skills.py`](https://github.com/MuhammadAiez/atlas-orchestrator/blob/main/atlas/systems/c_finance_ai_skills.py)
+in atlas-orchestrator, reachable from an install as
+`atlas systems c-finance-ai-skills --run`. It runs offline, with no API key,
+no dependencies and no C++ compiler installed.
+
+**All eight governance rules above are enforced by a mechanism.** The package
+carries its own compiler for a subset of C++20, and runs what it builds in the
+WebAssembly sandbox. Its results were checked against `clang++` and `g++`.
+
+The modernization agent rewrites a legacy pricing library from its syntax
+tree. ByteAsk and Copilot send drafts, most of them wrong on purpose. Every
+change must build, pass its unit tests, match the last version's values, obey
+put-call parity and five more laws, keep the exported symbols and be measured,
+and only then is anyone asked to approve it. The first draft that would make
+the American put faster does not compile, and the second loses early exercise.
+A feed parser is fuzzed, which finds a read past the end of the line and then
+an overflow. Real libFuzzer finds the same two.
+
+A portfolio policy is trained on Sharpe less a drawdown penalty, and one
+trained on return alone is refused. An execution agent is accepted only if its
+shortfall is below VWAP's by more than chance. A service is deployed only
+after a trial request shows up in its metrics, in a trace and in a log that
+names the trace.
+
+The pair programmers' drafts are scripted, and the markets are made up. Eight
+skills are written out in the page's `skill.md` schema. The page counts 150
+and does not list them, so the other 142 are not built, and neither are the
+concurrency skills it mentions.
+
 ## Sources
 
 | Conversation | Date |
