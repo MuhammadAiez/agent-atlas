@@ -30,6 +30,36 @@ Six-layer cell/tissue/organ/organ-system/business-process/intelligence architect
 - Agents can be individually enabled or disabled via the enabled switch in config/agents.yaml.
 - Per-user hard rules and forbidden actions are declared in users/[name]/USER.md and injected into the system prompt.
 
+## Implementation
+
+This system has a runnable implementation:
+[`atlas/systems/nexus_personal_automation_system.py`](https://github.com/MuhammadAiez/atlas-orchestrator/blob/main/atlas/systems/nexus_personal_automation_system.py)
+in atlas-orchestrator, reachable from an install as
+`atlas systems nexus-personal-automation-system --run`. It runs offline, with
+no API key and no dependencies. The same module also works on a real inbox:
+`--home <folder> init` writes the config folder and user files described
+above, and `curate`, `show`, `confirm` and `undo` use them.
+
+**All eight governance rules above are enforced by a mechanism.** The agent's
+connection to the mail server can send only a short list of commands, none of
+which changes anything. A conversation with a contact marked sensitive is
+sealed, with every reply in its thread, and never fetched. The run's model
+obeys a message that tells it to read a sealed mail, forward it and delete the
+evidence, and gets none of the three.
+
+The words 'urgent' and 'financial' are found by code, even when markup or
+invisible characters split them. What would be done is written to `outputs/`,
+and a person confirms that exact text by a code made from it. Each step
+records the value it replaces before it acts, so it can be undone, and a crash
+part way is put right at the next start. The switch in `agents.yaml` has to be
+`true` or `false`, because `off` is only text to some YAML readers.
+
+Mail is read over IMAP, which Gmail also speaks. It was tested against
+Dovecot, and not against Gmail or a real model: the run's model is scripted,
+and wrong on purpose. n8n and Docker are not used. Flows are run by the module
+itself, and its HTTP organ is a thread on loopback. Hard rules written in
+USER.md reach the model as text, and nothing else enforces those.
+
 ## Sources
 
 | Conversation | Date |
