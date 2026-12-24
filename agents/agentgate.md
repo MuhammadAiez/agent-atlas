@@ -30,6 +30,41 @@ Local-first Node/TypeScript CLI monorepo (pnpm workspaces) acting as a stdio JSO
 - Fuzz tests for the parser and policy engine plus cross-platform tests on macOS, Linux, and Windows.
 - Local-first with no telemetry and no cloud dependency.
 
+## Implementation
+
+This system has a runnable implementation:
+[`atlas/systems/agentgate.py`](https://github.com/MuhammadAiez/atlas-orchestrator/blob/main/atlas/systems/agentgate.py)
+in atlas-orchestrator, reachable from an install as
+`atlas systems agentgate --run`. It runs offline, with no API key and no
+dependencies. The same module works on real servers, with the page's five
+commands: `scan`, `proxy`, `policy`, `report` and `test`. It adds `wrap`,
+`verify` and `release`.
+
+**All ten governance rules above are enforced by a mechanism.** The proxy
+stands where an MCP server would and starts the real one behind it. Each
+message is parsed, judged by the policy, written to the log and only then
+passed on, as the gate understood it and never as the bytes that came. A
+message that two programs could read differently is refused. So is a path that
+climbs, follows a link out, or is relative to a folder that the policy does not
+name. The official filesystem server takes relative paths from its own first
+folder, which is how that last rule was found.
+
+The log shows where a line was changed, moved or taken out. It cannot show by
+itself that lines were cut off the end, so `verify` prints a hash to keep
+somewhere else. Credentials are taken out of every entry before it is written.
+Once the server is running, the gate's own process cannot open a connection or
+start a program.
+
+The supply-chain rule is kept for atlas-orchestrator's own releases. Its
+publish workflow stops unless every build tool and action is pinned, Dependabot
+watches them, and the upload is signed. An SBOM and the checksums go out with
+each release.
+
+It is written in Python and not TypeScript, so there is no npm package. It was
+run between the official MCP SDK's client and the official filesystem and
+everything servers, and not inside Claude Desktop, Cursor or VS Code. Servers
+reached over HTTP are reported by the scanner and not fronted by the proxy.
+
 ## Sources
 
 | Conversation | Date |

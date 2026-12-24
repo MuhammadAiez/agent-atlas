@@ -39,7 +39,7 @@ Every page is transcribed from the source material:
 | A specific system | the index below |
 | Every conversation this was built from | [registry/SOURCES.md](registry/SOURCES.md) |
 | Machine-readable data | [registry/CATALOG.csv](registry/CATALOG.csv) |
-| The systems that actually run | [Hub of Agents](agents/hub-of-agents-data-integrity-layer.md#implementation), [FDE Reflex Arc](agents/fde-reflex-arc-infrastructure.md#implementation), [Urdu Language Algorithms](agents/urdu-language-algorithms-multi-agent-platform.md#implementation), [Urdu Learning](agents/urdu-learning-multi-agent-platform.md#implementation), [AURGUS Control Plane](agents/aurgus-control-plane.md#implementation), [SPIM Agent Hub](agents/spim-agent-hub.md#implementation), [Omni Agent Harness](agents/omni-agent-harness.md#implementation), [AEGIS](agents/aegis.md#implementation), [Financial System Stack AGI](agents/financial-system-stack-agi.md#implementation), [Real-Time Agent Source Allocation Pipeline](agents/real-time-agent-source-allocation-pipeline.md#implementation), [Dockerized RAG Records Agent](agents/dockerized-rag-records-agent.md#implementation), [Sovereign Agent](agents/sovereign-agent.md#implementation), [Nexus Play Entertainment Graph](agents/nexus-play-entertainment-graph.md#implementation), [Digital Housing Enterprise](agents/digital-housing-enterprise-agent-system.md#implementation), [Scalable Economy AI Agent](agents/scalable-economy-ai-agent.md#implementation), [C++ Finance AI Skills](agents/c-finance-ai-skills.md#implementation), [Nexus Personal Automation](agents/nexus-personal-automation-system.md#implementation) |
+| The systems that actually run | [Hub of Agents](agents/hub-of-agents-data-integrity-layer.md#implementation), [FDE Reflex Arc](agents/fde-reflex-arc-infrastructure.md#implementation), [Urdu Language Algorithms](agents/urdu-language-algorithms-multi-agent-platform.md#implementation), [Urdu Learning](agents/urdu-learning-multi-agent-platform.md#implementation), [AURGUS Control Plane](agents/aurgus-control-plane.md#implementation), [SPIM Agent Hub](agents/spim-agent-hub.md#implementation), [Omni Agent Harness](agents/omni-agent-harness.md#implementation), [AEGIS](agents/aegis.md#implementation), [Financial System Stack AGI](agents/financial-system-stack-agi.md#implementation), [Real-Time Agent Source Allocation Pipeline](agents/real-time-agent-source-allocation-pipeline.md#implementation), [Dockerized RAG Records Agent](agents/dockerized-rag-records-agent.md#implementation), [Sovereign Agent](agents/sovereign-agent.md#implementation), [Nexus Play Entertainment Graph](agents/nexus-play-entertainment-graph.md#implementation), [Digital Housing Enterprise](agents/digital-housing-enterprise-agent-system.md#implementation), [Scalable Economy AI Agent](agents/scalable-economy-ai-agent.md#implementation), [C++ Finance AI Skills](agents/c-finance-ai-skills.md#implementation), [Nexus Personal Automation](agents/nexus-personal-automation-system.md#implementation), [AgentGate](agents/agentgate.md#implementation) |
 
 ## The systems
 
@@ -183,13 +183,13 @@ merged, and each merged page says so at the top rather than hiding the seam.
   precisely. All 66 are listed in [registry/SOURCES.md](registry/SOURCES.md) so the
   denominator is visible.
 
-## Seventeen of these run
+## Eighteen of these run
 
 A catalogue of designs invites one question: did any of it work? Nothing here
 was ever executed - the conversations produced code that was never run, and
 this repository holds no implementation.
 
-Seventeen systems have now been built, and all seventeen run on
+Eighteen systems have now been built, and all eighteen run on
 [atlas-orchestrator](https://github.com/MuhammadAiez/atlas-orchestrator)
 offline, with no API key and no dependencies:
 
@@ -212,8 +212,10 @@ offline, with no API key and no dependencies:
 | [Scalable Economy AI Agent](agents/scalable-economy-ai-agent.md#implementation) | 2026-07-25 | 4 | 4 | 4 of 4 rules |
 | [C++ Finance AI Skills](agents/c-finance-ai-skills.md#implementation) | 2026-09-10 | 3 | 3 | 8 of 8 rules |
 | [Nexus Personal Automation System](agents/nexus-personal-automation-system.md#implementation) | 2026-08-10 | 1 | 1 | 8 of 8 rules |
+| [AgentGate](agents/agentgate.md#implementation) | 2026-11-08 | 0 | 0 | 10 of 10 rules |
 
-Three of the "named here" and "agents running" counts differ, and each
+AgentGate has no agents in either column: its page describes a tool, for
+whoever runs agents. Three of the "named here" and "agents running" counts differ, and each
 difference is one of the catalogue's conventions showing through rather than
 a shortfall. The Urdu Algorithms page has nine agent rows, one of which
 reads `worker_01 - worker_40` and stands for forty agents, so nine named
@@ -267,7 +269,7 @@ constants with themselves, which would have passed with both of them wired
 to nobody.
 
 Across the whole catalogue that arithmetic is deliberately visible, and it has
-only just passed half: **265 governance rules designed, 134 enforced in code.** The library
+passed half: **265 governance rules designed, 144 enforced in code.** The library
 reports those two numbers side by side.
 
 "Enforced in code" is now a checkable statement rather than a description.
@@ -298,7 +300,7 @@ Every number on this page is derived, not typed, and a script checks that it
 still is:
 
 ```bash
-python scripts/verify_catalog.py          # 669 checks
+python scripts/verify_catalog.py          # 671 checks
 python scripts/verify_catalog.py --quiet  # failures only
 ```
 
@@ -347,7 +349,7 @@ nobody else can add to it truthfully. Corrections to a page that misreports
 its source are the most useful thing you can send. The open end of the work
 is implementing a catalogued system as governed code in
 [atlas-orchestrator](https://github.com/MuhammadAiez/atlas-orchestrator) -
-17 of the 40 are done.
+18 of the 40 are done.
 
 It also records what the verifier here can and cannot establish. It cannot
 tell whether a page's prose came from the conversation it cites; that was
