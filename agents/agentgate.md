@@ -38,7 +38,11 @@ in atlas-orchestrator, reachable from an install as
 `atlas systems agentgate --run`. It runs offline, with no API key and no
 dependencies. The same module works on real servers, with the page's five
 commands: `scan`, `proxy`, `policy`, `report` and `test`. It adds `wrap`,
-`verify` and `release`.
+`verify` and `release`. For somebody who writes no policies there is
+[a guide with pictures](https://github.com/MuhammadAiez/atlas-orchestrator/blob/main/docs/agentgate.md):
+`agentgate on` puts the gate in front of the servers that Claude Desktop,
+Cursor, VS Code and Claude Code start, with a ready-made policy, and
+`agentgate off` gives each app its file back.
 
 **All ten governance rules above are enforced by a mechanism.** The proxy
 stands where an MCP server would and starts the real one behind it. Each
@@ -62,8 +66,9 @@ each release.
 
 It is written in Python and not TypeScript, so there is no npm package. It was
 run between the official MCP SDK's client and the official filesystem and
-everything servers, and not inside Claude Desktop, Cursor or VS Code. Servers
-reached over HTTP are reported by the scanner and not fronted by the proxy.
+everything servers. It was also run inside Claude Code, which called tools
+through it at the word of a scripted stand-in for the model, and not inside
+Claude Desktop, Cursor or VS Code. Servers reached over HTTP are reported by the scanner and not fronted by the proxy.
 
 ## Sources
 
