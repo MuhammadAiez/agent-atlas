@@ -32,6 +32,36 @@ Seven-layer agent architecture (prompt, context, harness, loop, graph, skills, h
 - Termination conditions such as max_iterations and confidence thresholds bound agent loops.
 - Graph nodes can be human-in-the-loop approval screens, and the vault includes sandboxed/hypervisor execution and supply-chain policy enforcement domains.
 
+## Implementation
+
+This system has a runnable implementation:
+[`atlas/systems/agent_engineering_concepts.py`](https://github.com/MuhammadAiez/atlas-orchestrator/blob/main/atlas/systems/agent_engineering_concepts.py)
+in atlas-orchestrator, reachable from an install as
+`atlas systems agent-engineering-concepts --run`. It runs offline, with no API
+key and no dependencies.
+
+**All ten governance rules above are enforced by a mechanism.** The page's
+example of a skill is SQL, and that part is a program of its own, `sqlguard`,
+with [a guide](https://github.com/MuhammadAiez/atlas-orchestrator/blob/main/docs/sqlguard.md).
+It answers an AI app's questions to a SQLite or PostgreSQL database. A query is
+read word by word, its functions are looked up, and the database plans it before
+it runs. Then the database itself is told to read only. PostgreSQL's own
+read-only setting could be switched off by one `SET`, so it is not relied on
+alone.
+
+Around it are the page's other layers. Names, addresses and the like never
+reach the model, which sees `[EMAIL_1]` and can still ask about that person. A
+number that no query gave is held back, and the critic agent sends an answer
+back until it says what was asked. A run that needs a person's approval waits
+for it over a restart, and goes on only if what was shown has not changed.
+
+`sqlguard` was used with PostgreSQL 16 and inside Claude Code, behind AgentGate,
+at the word of a scripted stand-in for the model. The rest of the system runs
+with scripted models. Hypervisor execution, which the page names beside the
+sandbox, is not built. Nor are HyDE, reranking and the hundreds of skills of its
+vaults. Tone, policy and ambiguity are judged by lists that can be read, and
+other words get past them.
+
 ## Sources
 
 | Conversation | Date |
