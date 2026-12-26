@@ -36,6 +36,38 @@ LangGraph stateful human-in-the-loop multi-agent orchestration with a Supervisor
 - System is scoped as GDPR/SOC2 compliant for the proprietary performance-data moat.
 - Decisions are validated by an A/B Simulator that back-tests agent suggestions against historical project data.
 
+## Implementation
+
+This system has a runnable implementation:
+[`atlas/systems/project_nexus.py`](https://github.com/MuhammadAiez/atlas-orchestrator/blob/main/atlas/systems/project_nexus.py)
+in atlas-orchestrator, reachable from an install as
+`atlas systems project-nexus --run`. It runs offline, with no API key and no
+dependencies.
+
+**Six of the seven governance rules above are enforced by a mechanism.** The
+seventh, that the system is GDPR and SOC 2 compliant, is declared unmet: an
+auditor and a lawyer decide on that, and no program does.
+
+The part that reads, forecasts and suggests is a program of its own,
+`critpath`, with
+[a guide](https://github.com/MuhammadAiez/atlas-orchestrator/blob/main/docs/critpath.md).
+It reads plans from Microsoft Project's XML and from Primavera's XER and XML,
+and plays them out thousands of times with how long finished tasks really took.
+A change of order is suggested only if it wins against the plan as it is, with
+what happened on earlier projects.
+
+Around it is the page's office. One proposal is made a day, and the master
+schedule changes only when the project manager has said yes to just that one.
+The manager signs in with a second factor, every decision is logged with what
+it rested on, and the files are encrypted.
+
+The page names eight agents, and tells the same work twice: four by what they
+do, and a Supervisor with a Reader, a Planner and an Actor. Five run here.
+The dates were compared with those of MPXJ on 62 plans, and the sign-in was
+tried with Node's certified `oidc-provider`. No file from Microsoft Project or
+Primavera itself has been tried, and no account at Okta or Auth0. Procore,
+Fieldwire and the weather services are a report that the site writes.
+
 ## Sources
 
 | Conversation | Date |
