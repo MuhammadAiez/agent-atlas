@@ -23,7 +23,7 @@ the whole value of the catalogue: the figure "265 governance rules designed,
 
 ## What the verifier enforces, exactly
 
-`python scripts/verify_catalog.py` runs 675 checks in eleven groups, and CI
+`python scripts/verify_catalog.py` runs 677 checks in eleven groups, and CI
 runs it on every push and pull request. They are, in the order it prints:
 
 | Group | What it holds |
@@ -71,10 +71,10 @@ is the most valuable thing you can send. Say which page, which field, and
 what the source actually said. Corrections that remove an invented-looking
 detail are welcome even if they shrink a figure.
 
-**Implementations.** This is the open end. Of the 40 catalogued systems, 20
+**Implementations.** This is the open end. Of the 40 catalogued systems, 21
 run as governed code in
 [atlas-orchestrator](https://github.com/MuhammadAiez/atlas-orchestrator),
-which enforces 160 of the 265 designed rules. Picking up a twenty-first means
+which enforces 168 of the 265 designed rules. Picking up a twenty-second means
 writing code there, not prose here - start from its CONTRIBUTING.md, which
 has a scaffold generator and the rule that a governance claim may never be
 bigger than its mechanism.
@@ -82,13 +82,13 @@ bigger than its mechanism.
 Worth knowing before you choose, and all of it derived from the pages
 rather than estimated:
 
-- 3 of the 20 unimplemented systems state no governance rules at all.
+- 3 of the 19 unimplemented systems state no governance rules at all.
   Implementing one adds nothing to the coverage figure, because the figure
   counts rules.
-- 20 of the 40 systems name no tools anywhere in their agent table, and 15
-  of those are unimplemented. That is not a bar: five systems that name no
+- 20 of the 40 systems name no tools anywhere in their agent table, and 14
+  of those are unimplemented. That is not a bar: six systems that name no
   tools already run - AgentGate and Agent Engineering Concepts at 10 of 10
-  rules each, the SPIM Agent Hub at 18 of 20, the Urdu
+  rules each, the AI Care Companion at 8 of 8, the SPIM Agent Hub at 18 of 20, the Urdu
   learning platform at 4 of 4, and AEGIS at 16 of 16. It does mean the
   implementer chooses the
   tool surface, which the source did not state. What may not be invented is
