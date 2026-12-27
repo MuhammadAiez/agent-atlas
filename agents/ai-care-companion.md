@@ -34,6 +34,35 @@ Hybrid edge-cloud, event-driven architecture: local edge inference with MQTT sto
 - Raw radar data is retained only as features, not waveforms, after 72 hours.
 - Edge-side encryption and a consent cache protect data at rest, with encrypted summaries in object storage.
 
+## Implementation
+
+This system has a runnable implementation:
+[`atlas/systems/ai_care_companion.py`](https://github.com/MuhammadAiez/atlas-orchestrator/blob/main/atlas/systems/ai_care_companion.py)
+in atlas-orchestrator, reachable from an install as
+`atlas systems ai-care-companion --run`. It runs offline, with no API key and no
+dependencies.
+
+**All eight governance rules above are enforced by a mechanism.**
+
+The part that notices when a home is quiet for too long is a program of its own,
+`wellcheck`, with
+[a guide](https://github.com/MuhammadAiez/atlas-orchestrator/blob/main/docs/wellcheck.md).
+It learns from the motion sensors that a home has in Home Assistant, asks the
+person first, and then calls the family until somebody answers. It was measured
+on the records of 24 homes that had no part in making it: in the middle one, a
+stop during the day was noticed within two and a quarter hours half of the time,
+with one or two calls a month for nothing.
+
+Around it is the page's companion. It hears a few words that the person taught
+it and lets the sound go, reminds of medicine and says only what a pharmacist
+approved, sees a fall in what a radar hears, and gives each relative three lines
+a day. Each thing needs a consent of its own, and taking one back destroys the
+key of what was kept.
+
+No language model is asked, so there is no conversation. There is no wearable
+and no wake word. The radar, the voice, the family and the medicines in the run
+are made up, and nobody has yet lived with it.
+
 ## Sources
 
 | Conversation | Date |

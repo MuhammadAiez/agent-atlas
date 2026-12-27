@@ -34,7 +34,13 @@ AGENTS = ROOT / "agents"
 WORDS = {word: value for value, word in enumerate(
     ("zero one two three four five six seven eight nine ten eleven "
      "twelve thirteen fourteen fifteen sixteen seventeen eighteen "
-     "nineteen twenty").split())}
+     "nineteen").split())}
+# up to the 40 systems that there are, so that the table does not end at the
+# last number that somebody needed
+WORDS.update({ten + ("-" + one if one else ""): start + value
+              for ten, start in (("twenty", 20), ("thirty", 30),
+                                 ("forty", 40))
+              for value, one in enumerate([""] + list(WORDS)[1:10])})
 CATALOG = ROOT / "registry" / "CATALOG.csv"
 SOURCES = ROOT / "registry" / "SOURCES.md"
 README = ROOT / "README.md"
@@ -603,8 +609,8 @@ def check_unmet_claim(report: Report, rows: list[list[str]]) -> None:
     text = re.sub(r"\s+", " ", (AGENTS / "omni-agent-harness.md").read_text(
         encoding="utf-8"))
     sentence = re.search(
-        r"(\w+) of the (\w+) systems built so far declare at least one "
-        r"rule unmet, (\w+) rules between them", text)
+        r"([\w-]+) of the ([\w-]+) systems built so far declare at least one "
+        r"rule unmet, ([\w-]+) rules between them", text)
     if not report.check("the clean-sweep page says how many systems do not",
                         sentence is not None,
                         "the sentence naming the systems that declare an "
