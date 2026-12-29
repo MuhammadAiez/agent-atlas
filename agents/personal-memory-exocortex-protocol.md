@@ -32,6 +32,35 @@ Exocortex Protocol: LLM-as-processor over a Memory State Vector (MSV); embedding
 - Raw memory text is discarded after 90 days unless tagged #permanent, a data-retention rule.
 - Ingestor output carries data-quality flags and confidence scores so downstream agents can filter.
 
+## Implementation
+
+This system has a runnable implementation:
+[`atlas/systems/personal_memory_exocortex_protocol.py`](https://github.com/MuhammadAiez/atlas-orchestrator/blob/main/atlas/systems/personal_memory_exocortex_protocol.py)
+in atlas-orchestrator, reachable from an install as
+`atlas systems personal-memory-exocortex-protocol --run`. It runs offline, with
+no API key and no dependencies.
+
+**All six governance rules above are enforced by a mechanism.**
+
+The personal half of the page is a program of its own, `recollect`, with
+[a guide](https://github.com/MuhammadAiez/atlas-orchestrator/blob/main/docs/recollect.md).
+It reads the files in which ChatGPT, Claude and DeepSeek give people their own
+chats, keeps them on that person's computer, and finds things in them: for the
+person, and for the AI apps that they use now.
+
+The five agents of the swarm run on a made-up property market. They fold each
+week into a state in which every week that goes by takes a twentieth from what
+was there, and say how far each event lies from it. Ten thousand paths of a
+price say how likely it is to rise, and are too sure of themselves: what they
+put above 85% came true 84% of the time in markets that they had not seen,
+though they said 94% on average. So the confidence that has to exceed 85% is
+what earlier odds of that size were worth, and then it was right 94% of the
+time.
+
+No language model is asked. None reads the memory for its owner's biases: the
+state says what is new and what is gone, and what that means is left to the
+person. No feed and no order is real.
+
 ## Sources
 
 | Conversation | Date |
